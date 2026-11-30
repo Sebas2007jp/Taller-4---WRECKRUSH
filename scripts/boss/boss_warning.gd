@@ -6,7 +6,7 @@ signal terminado
 
 const SHADER := preload("res://shaders/warning.gdshader")
 const ALTURA := 0.18
-const TEXTO := "SALTA O SAL DE LA ZONA NARANJA"
+const TEXTO := "SALTA / EL QUE NO SALTE ES TOMBO"
 
 var radio: float = 10.0
 var radio_interior: float = 0.0

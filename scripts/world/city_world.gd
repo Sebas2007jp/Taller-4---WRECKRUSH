@@ -64,6 +64,10 @@ func _process(delta: float) -> void:
 			return
 
 
+func _titulo_isla(id: String) -> String:
+	return "ISLA %d · %s" % [int(GameConfig.ZONAS[id]["isla"]), GameConfig.ZONAS[id]["nombre"]]
+
+
 func coloso_de(zona: String) -> Coloso:
 	for c in colosos:
 		if GameConfig.COLOSOS[c.numero - 1]["zona"] == zona:
@@ -124,19 +128,19 @@ func _construir_plaza() -> void:
 	Formas.icono_3d(raiz, Iconos.LOGO, Vector3(0, 40, 4.8), 17.0, false)
 	Formas.icono_3d(raiz, Iconos.LOGO, Vector3(0, 40, -4.8), 17.0, false, PI)
 	Modelos.colocar(raiz, "SpawnPedestal", Vector3(0, 0.02, 55), 0.6)
-	Formas.etiqueta(raiz, "ROMPE. MEJORA. VENCE.", Vector3(0, 12, 82), 0.06, GameColors.BLANCO, PI, true)
+	Formas.etiqueta(raiz, "DESTRUYE TODO, HAZTE RICO, RENACE", Vector3(0, 12, 82), 0.06, GameColors.BLANCO, PI, true)
 	var flecha := Formas.material(GameColors.AMARILLO, 0.5, 0.0, 1.8)
 	for i in 20:
 		Formas.malla(raiz, "prism", Vector3(5.0, 4.0, 0.15), Vector3(0, 0.2, 30.0 - i * 9.0), flecha, false).rotation.x = -PI * 0.5
 	for i in 12:
 		var ang := i * TAU / 12.0
 		_farola(raiz, Vector3(cos(ang) * 92.0, 0, sin(ang) * 92.0), "PlazaLamp", PI * 0.5 - ang)
-	_estacion(raiz, "ESTACIÓN DE MEJORAS", Vector3(74, 0, -20), GameColors.AMARILLO, "upgrades", "Abrir · Mejoras", -1, "UpgradeStation", 1.0)
-	_estacion(raiz, "TERMINAL DE AJUSTES", Vector3(-74, 0, -20), GameColors.CIAN, "settings", "Abrir · Ajustes", 1, "ExpeditionConsole", 1.3)
-	_portal(raiz, "ISLA 1 · CHATARRERÍA", Vector3(61, 0, 30), "scrap_yard")
-	_portal(raiz, "ISLA 2 · CENTRO", Vector3(52, 0, 54), "downtown")
-	_portal(raiz, "ISLA 3 · INDUSTRIAL", Vector3(35, 0, 72), "industrial")
-	Formas.etiqueta(raiz, "CHATARRERÍA  >>", Vector3(0, 6, -108), 0.07, GameColors.AMARILLO, 0.0, true)
+	_estacion(raiz, "ESTACIÓN DE MEJORAS", Vector3(74, 0, -20), GameColors.AMARILLO, "upgrades", "Abrir · Estación de mejoras", -1, "UpgradeStation", 1.0)
+	_estacion(raiz, "TERMINAL DE CONFIGURACIÓN", Vector3(-74, 0, -20), GameColors.CIAN, "settings", "Abrir · Configuración", 1, "ExpeditionConsole", 1.3)
+	_portal(raiz, _titulo_isla("scrap_yard"), Vector3(61, 0, 30), "scrap_yard")
+	_portal(raiz, _titulo_isla("downtown"), Vector3(52, 0, 54), "downtown")
+	_portal(raiz, _titulo_isla("industrial"), Vector3(35, 0, 72), "industrial")
+	Formas.etiqueta(raiz, String(GameConfig.ZONAS["scrap_yard"]["nombre"]) + "  >>", Vector3(0, 6, -108), 0.07, GameColors.AMARILLO, 0.0, true)
 
 
 # Cuerpo solido cilindrico invisible; altura_centro es donde queda el centro de la forma.
@@ -221,7 +225,7 @@ func _construir_scrap_yard() -> void:
 	for punto in [Vector3(-90, 0, 90), Vector3(90, 0, 90), Vector3(-90, 0, -90), Vector3(90, 0, -90)]:
 		_reflector(raiz, Vector3(centro.x + punto.x, 0, centro.y + punto.z), atan2(punto.x, punto.z))
 	_retorno(raiz, Vector3(-60, 0, centro.y + 90))
-	Formas.etiqueta(raiz, "ISLA 1 · CHATARRERÍA", Vector3(0, 9, centro.y + 98), 0.06, GameColors.AMARILLO, 0.0, true)
+	Formas.etiqueta(raiz, _titulo_isla("scrap_yard"), Vector3(0, 9, centro.y + 98), 0.06, GameColors.AMARILLO, 0.0, true)
 	Formas.icono_3d(raiz, Iconos.zona("scrap_yard"), Vector3(0, 15, centro.y + 98), 7.0)
 	var exclusiones: Array = [Rect2(-14, centro.y + 60, 28, 90), Rect2(-80, centro.y + 70, 40, 36), Rect2(centro.x - 40, centro.y - 84, 80, 12)]
 	_poblar("scrap_yard", raiz, exclusiones, [Vector2(-80, -80), Vector2(78, -86), Vector2(-76, 70)])
@@ -296,7 +300,7 @@ func _zona_con_muros(id: String, nombre: String, modelo_muro: String) -> Node3D:
 	inter.texto_dinamico = func() -> String:
 		if GameState.zona_abierta(id):
 			return "%s ABIERTA" % GameConfig.ZONAS[id]["nombre"]
-		return "Desbloquear ISLA %d · %s de chatarra" % [int(GameConfig.ZONAS[id]["isla"]), Formulas.abreviar(GameConfig.ZONAS[id]["costo"])]
+		return "Desbloquear ISLA %d · %s Scrap" % [int(GameConfig.ZONAS[id]["isla"]), Formulas.abreviar(GameConfig.ZONAS[id]["costo"])]
 	inter.activado.connect(func() -> void:
 		if not GameState.zona_abierta(id):
 			panel_pedido.emit("unlock_" + id))
@@ -340,7 +344,7 @@ func _retorno(padre: Node3D, posicion: Vector3) -> void:
 	if Modelos.colocar(raiz, "ReturnPadRim", Vector3(0, 0.05, 0), 0.875) == null:
 		Formas.malla(raiz, "cyl", Vector3(7, 0.5, 7), Vector3(0, 0.3, 0), Formas.material(GameColors.GRIS_OSCURO, 0.4, 0.7))
 		Formas.malla(raiz, "cyl", Vector3(5.6, 0.2, 5.6), Vector3(0, 0.6, 0), Formas.material(GameColors.NARANJA, 0.3, 0.0, 2.2), false)
-	Formas.etiqueta(raiz, "VOLVER A LA PLAZA", Vector3(0, 4.5, 0), 0.04, GameColors.NARANJA, 0.0, true)
+	Formas.etiqueta(raiz, "VOLVER A " + String(GameConfig.ZONAS["plaza"]["nombre"]), Vector3(0, 4.5, 0), 0.04, GameColors.NARANJA, 0.0, true)
 	Formas.icono_3d(raiz, Iconos.LOGO_ICONO, Vector3(0, 8.0, 0), 4.0)
 	_portales.append({"pos": posicion, "destino": "plaza"})
 
@@ -392,8 +396,8 @@ func _construir_bloques_bloqueados() -> void:
 	var bloqueos := [
 		{"nombre": "PATIO VIP", "celda": Vector2(-1, -1), "sub": "PRÓXIMAMENTE", "icono": "vip", "material": "WR_VIPMarble"},
 		{"nombre": "NÚCLEO DEL CAOS", "celda": Vector2(-1, 0), "sub": "PRÓXIMAMENTE", "icono": "chaos_core", "material": "WR_ChaosRock"},
-		{"nombre": "DISTRITO FUTURISTA", "celda": Vector2(-1, 1), "sub": "PRÓXIMAMENTE", "icono": "future", "material": "WR_FuturePanel"},
-		{"nombre": "SALÓN DE DESTRUCTORES", "celda": Vector2(0, 1), "sub": "PRÓXIMAMENTE", "icono": "hall", "material": "WR_TechFloor"},
+		{"nombre": "DISTRITO DEL FUTURO", "celda": Vector2(-1, 1), "sub": "PRÓXIMAMENTE", "icono": "future", "material": "WR_FuturePanel"},
+		{"nombre": "SALÓN DE LOS DESTRUCTORES", "celda": Vector2(0, 1), "sub": "PRÓXIMAMENTE", "icono": "hall", "material": "WR_TechFloor"},
 		{"nombre": "BASE MILITAR", "celda": Vector2(1, 1), "sub": "PRÓXIMAMENTE", "icono": "military", "material": "WR_MilitaryPavers"},
 	]
 	var paredes := Formas.material_pbr("WR_WallPanel", 12.0, Color(0.7, 0.72, 0.78))

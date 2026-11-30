@@ -6,7 +6,7 @@ var _boton_reinicio: Button
 
 
 func _init() -> void:
-	super._init("AJUSTES", GameColors.CIAN, 560.0, Iconos.AJUSTES)
+	super._init("CONFIGURACIÓN", GameColors.CIAN, 560.0, Iconos.AJUSTES)
 
 
 func construir() -> void:
@@ -24,7 +24,7 @@ func construir() -> void:
 		fila.add_child(boton)
 		contenido.add_child(fila)
 	contenido.add_child(UIKit.separador(10))
-	contenido.add_child(UIKit.etiqueta("Mover W/S · Girar A/D · Saltar ESPACIO\nRomper F · Interactuar E · Menús FLECHAS + INTRO", 14, Color("#8A909C")))
+	contenido.add_child(UIKit.etiqueta("USA W/S · GIRA CON A/D · SALTA CON ESPACIO · ROMPER F · INTERACTÚA E · MENUS FLECHAS + ENTER", 14, Color("#8A909C")))
 	_boton_reinicio = UIKit.boton("REINICIAR PROGRESO", GameColors.ROJO, Vector2(260, 44), 18)
 	_boton_reinicio.pressed.connect(_reiniciar)
 	contenido.add_child(_boton_reinicio)
@@ -47,7 +47,7 @@ func refrescar() -> void:
 func _reiniciar() -> void:
 	if not _confirmar_reinicio:
 		_confirmar_reinicio = true
-		_boton_reinicio.text = "¿SEGURO? PULSA OTRA VEZ"
+		_boton_reinicio.text = "¿SEGURO MANO?"
 		return
 	GameState.borrar_guardado()
 	GameState.reiniciar()

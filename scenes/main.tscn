@@ -1,23 +1,23 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://qhffr02kgvum"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/world/city_world.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/world/ambience_controller.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/player/player.gd" id="5"]
-[ext_resource type="Script" path="res://scripts/player/camera_controller.gd" id="6"]
+[ext_resource type="Script" uid="uid://3u08hmfhqpyt" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" uid="uid://y5jx0jq5sgms" path="res://scripts/world/city_world.gd" id="2"]
+[ext_resource type="Script" uid="uid://eoeo3kcfvmik" path="res://scripts/world/ambience_controller.gd" id="4"]
+[ext_resource type="Script" uid="uid://dykvnaq4d6nax" path="res://scripts/player/player.gd" id="5"]
+[ext_resource type="Script" uid="uid://0ecakgrpw45g" path="res://scripts/player/camera_controller.gd" id="6"]
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=249698971]
 script = ExtResource("1")
 
-[node name="Ciudad" type="Node3D" parent="."]
+[node name="Ciudad" type="Node3D" parent="." unique_id=786031469]
 script = ExtResource("2")
 
-[node name="Ambiente" type="Node3D" parent="."]
+[node name="Ambiente" type="Node3D" parent="." unique_id=487163800]
 script = ExtResource("4")
 
-[node name="Jugador" type="CharacterBody3D" parent="."]
+[node name="Jugador" type="CharacterBody3D" parent="." unique_id=1800535687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 55)
 script = ExtResource("5")
 
-[node name="Camara" type="Node3D" parent="."]
+[node name="Camara" type="Node3D" parent="." unique_id=1531622850]
 script = ExtResource("6")

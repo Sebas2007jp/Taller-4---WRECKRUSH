@@ -133,7 +133,7 @@ func _test_economia() -> void:
 	_verificar(gs.desbloquear_zona("downtown") and gs.zona_abierta("downtown") and gs.scrap == 0, "Downtown se paga con 1,500 y queda abierta")
 	_verificar(gs.rotos_en("scrap_yard") == 2, "se cuentan los objetos rotos por isla")
 	gs.mejoras["damage"] = 12
-	_verificar(gs.estado_mejora("damage")["razon"] == "AL MÁXIMO" and gs.puede_retar_coloso(3), "DAÑO 12 = 40: tope y permite retar al coloso 3")
+	_verificar(gs.estado_mejora("damage")["razon"] == "AL MÁXIMO" and gs.puede_retar_coloso(3), "DAMAGE 12 = 40: tope y permite retar al coloso 3")
 	gs.free()
 
 
@@ -220,15 +220,15 @@ func _test_resumen_colosos() -> void:
 	print("Panel de progreso de colosos")
 	var gs := _nuevo_estado()
 	_verificar(gs.resumen_coloso(2)["estado"] == "ISLA BLOQUEADA", "resumen indica isla bloqueada")
-	_verificar(gs.resumen_coloso(1)["estado"] == "FALTAN OBJETOS POR ROMPER", "resumen indica que faltan objetos")
+	_verificar(gs.resumen_coloso(1)["estado"] == "ROMPE MÁS OBJETOS", "resumen indica que faltan objetos")
 	gs.rotos_por_zona["scrap_yard"] = 100
 	var resumen: Dictionary = gs.resumen_coloso(1)
-	_verificar(resumen["rotos"] == 29 and resumen["estado"] == "FALTA DAÑO", "barra limita los objetos y avisa que falta daño")
+	_verificar(resumen["rotos"] == 29 and resumen["estado"] == "SE REQUIERE MÁS DAÑO", "barra limita los objetos y avisa que falta daño")
 	gs.mejoras["damage"] = 6
 	_verificar(gs.resumen_coloso(1)["estado"] == "REQUISITOS CUMPLIDOS", "requisitos completos permiten ir a la consola")
 	gs.registrar_victoria_coloso(1, 62.0, false, false)
 	resumen = gs.resumen_coloso(1)
-	_verificar(resumen["estado"] == "DERROTADO · VENCE A LOS TRES PARA MAESTRÍA" and _cerca(resumen["mejor_tiempo"], 62.0), "victoria muestra record y explica el bloqueo de maestria")
+	_verificar(resumen["estado"] == "DERROTADO · VENCE A LOS 3 PARA LA MAESTRÍA" and _cerca(resumen["mejor_tiempo"], 62.0), "victoria muestra record y explica el bloqueo de maestria")
 	gs.zonas.append("downtown")
 	gs.zonas.append("industrial")
 	gs.registrar_victoria_coloso(2, 80.0, false, false)
@@ -487,14 +487,14 @@ func _test_coloso() -> void:
 	await get_tree().process_frame
 	_verificar(c.placas.size() == 4 and c.placas[0].vida_max == 1200.0 and c.nucleo.vida_max == 900.0, "coloso 3: placas de 1,200 y nucleo de 900")
 	_verificar(c.estado == Coloso.Estado.INACTIVO and not c.esta_encendido(), "empieza dormido")
-	_verificar(c._texto_consola().begins_with("Coloso dormido"), "consola apagada hasta romper 24 objetos")
+	_verificar(c._texto_consola().begins_with("El coloso está tirando motoso"), "consola apagada hasta romper 24 objetos")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "dormido no se puede retar")
 	gs.rotos_por_zona["industrial"] = 12
 	c.refrescar_aspecto()
 	_verificar(c._material_ojos.albedo_color == GameColors.ROJO, "con 12 objetos rotos los ojos se ponen rojos")
 	gs.rotos_por_zona["industrial"] = 24
-	_verificar(c.esta_encendido() and c._texto_consola() == "SE REQUIERE DAÑO 40", "con 24 objetos se enciende, pero pide daño 40")
+	_verificar(c.esta_encendido() and c._texto_consola() == "DAÑO 40 REQUERIDO", "con 24 objetos se enciende, pero pide daño 40")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "con daño menor a 40 la consola no deja retar")
 	gs.mejoras["damage"] = 12

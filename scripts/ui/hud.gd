@@ -78,7 +78,7 @@ func _anclar(c: Control, preset: int, izq: float, arr: float, der: float, aba: f
 func _texto_meta(meta: Dictionary) -> String:
 	if meta["listo"]:
 		return "LISTO: %s" % meta["texto"]
-	return "META: %s  %s/%s" % [meta["texto"], Formulas.abreviar(meta["actual"]), Formulas.abreviar(meta["meta"])]
+	return "SIGUIENTE: %s  %s/%s" % [meta["texto"], Formulas.abreviar(meta["actual"]), Formulas.abreviar(meta["meta"])]
 
 
 func _construir_perfil() -> void:
@@ -105,7 +105,7 @@ func _construir_menu() -> void:
 	_punto_mejoras = UIKit.punto_rojo()
 	_punto_mejoras.position = Vector2(-6, -6)
 	_boton_mejoras.add_child(_punto_mejoras)
-	_boton_menu(col, "AJUSTES [TAB]", GameColors.CIAN.darkened(0.45), "settings", Iconos.AJUSTES)
+	_boton_menu(col, "CONFIGURACIÓN [TAB]", GameColors.CIAN.darkened(0.45), "settings", Iconos.AJUSTES)
 	_boton_menu(col, "COLOSOS [B]", GameColors.NARANJA.darkened(0.35), "colossi", Iconos.JEFE)
 
 
@@ -225,7 +225,7 @@ func _construir_tutorial() -> void:
 	_tutorial_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tutorial_texto.custom_minimum_size = Vector2(290, 0)
 	col.add_child(_tutorial_texto)
-	var saltar := UIKit.boton("OMITIR", Color("#4A505C"), Vector2(90, 32), 14)
+	var saltar := UIKit.boton("SALTAR", Color("#4A505C"), Vector2(90, 32), 14)
 	saltar.pressed.connect(GameState.saltar_tutorial)
 	col.add_child(saltar)
 	_tutorial.add_child(col)
@@ -374,9 +374,9 @@ func _refrescar_todo() -> void:
 
 
 func _refrescar_recursos() -> void:
-	_scrap.text = "CHATARRA %s" % Formulas.abreviar(GameState.scrap)
+	_scrap.text = "SCRAP %s" % Formulas.abreviar(GameState.scrap)
 	_dano.text = "DAÑO %s" % GameConfig.texto_dano(GameState.dano_base_golpe())
-	_ritmo.text = "GOLPE CADA %.2f s" % GameState.cooldown_ataque()
+	_ritmo.text = "GOLPE CADA %.2fs" % GameState.cooldown_ataque()
 
 
 func _refrescar_casillas() -> void:
@@ -413,7 +413,7 @@ func _refrescar_tutorial() -> void:
 
 func mostrar_muerte(restante: float) -> void:
 	_muerte.visible = true
-	_muerte_texto.text = "HAS SIDO DERROTADO\nREAPARECES EN %d" % int(ceil(restante))
+	_muerte_texto.text = "CREÍAS QUE PODÍAS DESAFIAR AL ESTADO?\nVUELVES A LA PATRIA MILAGRO EN: %d" % int(ceil(restante))
 
 
 func ocultar_muerte() -> void:
@@ -422,24 +422,24 @@ func ocultar_muerte() -> void:
 
 func _mostrar_coloso_vencido(r: Dictionary) -> void:
 	await get_tree().create_timer(1.2).timeout
-	_victoria_insignia.texture = Iconos.JEFE
+	_victoria_insignia.texture = Iconos.INSIGNIA_COLOSO
 	_victoria_titulo.text = "%s DERROTADO" % r["nombre"]
 	var lineas := "TIEMPO DE PELEA %s" % Formulas.formato_tiempo(r["tiempo"])
-	lineas += "\nRÉCORD %s" % Formulas.formato_tiempo(r["mejor_tiempo"])
+	lineas += "\nMEJOR TIEMPO %s" % Formulas.formato_tiempo(r["mejor_tiempo"])
 	if r["nuevo_record"]:
 		lineas += "\n¡NUEVO RÉCORD!"
 	if int(r["scrap"]) > 0:
-		lineas = "+%s DE CHATARRA\n" % Formulas.abreviar(r["scrap"]) + lineas
+		lineas = "+%s SCRAP\n" % Formulas.abreviar(r["scrap"]) + lineas
 	lineas += "\nSus ojos se vuelven verdes."
 	_mostrar_tarjeta(lineas)
 
 
 func _mostrar_maestria(r: Dictionary) -> void:
 	await get_tree().create_timer(1.2).timeout
-	_victoria_insignia.texture = Iconos.JEFE
+	_victoria_insignia.texture = Iconos.INSIGNIA_COLOSO
 	_victoria_titulo.text = "MAESTRÍA · %s" % r["nombre"]
 	var lineas := "TIEMPO DE PELEA %s\n%s\nESTRELLAS %d / %d" % [Formulas.formato_tiempo(r["tiempo"]), "SIN RECIBIR DAÑO" if r["sin_dano"] else "RECIBISTE DAÑO", int(r["estrellas"]), int(GameConfig.COLOSO["estrellas_maximas"])]
-	lineas += "\nRÉCORD %s" % Formulas.formato_tiempo(r["mejor_tiempo"])
+	lineas += "\nMEJOR TIEMPO %s" % Formulas.formato_tiempo(r["mejor_tiempo"])
 	if r["nuevo_record"]:
 		lineas += "\n¡NUEVO RÉCORD!"
 	_mostrar_tarjeta(lineas)
@@ -447,9 +447,9 @@ func _mostrar_maestria(r: Dictionary) -> void:
 
 func _mostrar_final(r: Dictionary) -> void:
 	await get_tree().create_timer(2.5).timeout
-	_victoria_insignia.texture = Iconos.JEFE
+	_victoria_insignia.texture = Iconos.INSIGNIA_LEYENDA
 	_victoria_titulo.text = "TODOS LOS COLOSOS DERROTADOS"
-	_mostrar_tarjeta("TIEMPO TOTAL %s\nOBJETOS DESTRUIDOS %d\n\nVuelve a las consolas para jugar MAESTRÍA:\nvence rápido o sin recibir daño." % [Formulas.formato_tiempo(r["tiempo_total"]), int(r["objetos_rotos"])])
+	_mostrar_tarjeta("TIEMPO TOTAL %s\nOBJETOS ROTOS %d\n\nVuelve a cualquier consola para el modo MAESTRÍA:\nvence al coloso rápido o sin recibir daño." % [Formulas.formato_tiempo(r["tiempo_total"]), int(r["objetos_rotos"])])
 
 
 func _mostrar_tarjeta(texto: String) -> void:

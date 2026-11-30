@@ -30,7 +30,7 @@ func construir() -> void:
 		else:
 			Sfx.reproducir("error"))
 	fila.add_child(_confirmar)
-	var cancelar := UIKit.boton("CANCELAR", Color("#4A505C"), Vector2(200, 50), 20)
+	var cancelar := UIKit.boton("NO GRACIAS", Color("#4A505C"), Vector2(200, 50), 20)
 	UIKit.poner_icono(cancelar, Iconos.CERRAR, 22)
 	cancelar.pressed.connect(cerrar)
 	fila.add_child(cancelar)
@@ -42,5 +42,5 @@ func refrescar() -> void:
 	var def: Dictionary = GameConfig.ZONAS[zona]
 	var costo: int = def["costo"]
 	_icono.texture = Iconos.zona(zona)
-	_texto.text = "ISLA %d · %s\n%d objetos y un coloso\n\nCOSTO  %s DE CHATARRA\nTIENES  %s DE CHATARRA\n\nUna vez pagada, queda abierta para siempre." % [int(def["isla"]), def["nombre"], GameConfig.total_objetos(zona), Formulas.abreviar(costo), Formulas.abreviar(GameState.scrap)]
+	_texto.text = "ISLA %d · %s\n%d objetos y un coloso\n\nCOSTO  %s SCRAP\nTIENES  %s SCRAP\n\nUna vez pagada, queda abierta para siempre." % [int(def["isla"]), def["nombre"], GameConfig.total_objetos(zona), Formulas.abreviar(costo), Formulas.abreviar(GameState.scrap)]
 	_confirmar.disabled = GameState.scrap < costo

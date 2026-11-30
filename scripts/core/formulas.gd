@@ -39,7 +39,7 @@ static func vida_nucleo(numero_coloso: int) -> float:
 
 
 static func intervalo_golpe_suelo(numero_coloso: int) -> float:
-	return 7.0 - numero_coloso
+	return 3.0 - numero_coloso
 
 
 static func studs_a_metros(studs: float) -> float:

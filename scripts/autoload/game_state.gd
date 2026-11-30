@@ -148,7 +148,7 @@ func estado_mejora(id: String) -> Dictionary:
 		return {"ok": false, "razon": "AL MÁXIMO"}
 	var precio := precio_mejora(id)
 	if scrap < precio:
-		return {"ok": false, "razon": "FALTA CHATARRA", "precio": precio}
+		return {"ok": false, "razon": "NO TIENES SUFICIENTE SCRAP", "precio": precio}
 	return {"ok": true, "razon": "", "precio": precio}
 
 
@@ -202,7 +202,7 @@ func desbloquear_zona(id: String) -> bool:
 	if zona_abierta(id):
 		return true
 	if not gastar_scrap(int(GameConfig.ZONAS[id]["costo"])):
-		toast.emit("FALTA CHATARRA", "bad")
+		toast.emit("NO TIENES SUFICIENTE SCRAP", "bad")
 		return false
 	zonas.append(id)
 	zona_desbloqueada.emit(id)
@@ -236,11 +236,11 @@ func resumen_coloso(numero: int) -> Dictionary:
 	if not zona_abierta(def["zona"]):
 		estado = "ISLA BLOQUEADA"
 	elif entrada["vencido"]:
-		estado = "MAESTRÍA DISPONIBLE" if todos_vencidos() else "DERROTADO · VENCE A LOS TRES PARA MAESTRÍA"
+		estado = "MAESTRÍA DISPONIBLE" if todos_vencidos() else "DERROTADO · VENCE A LOS 3 PARA LA MAESTRÍA"
 	elif rotos_en(def["zona"]) < int(def["giro_cabeza"]):
-		estado = "FALTAN OBJETOS POR ROMPER"
+		estado = "ROMPE MÁS OBJETOS"
 	elif not puede_retar_coloso(numero):
-		estado = "FALTA DAÑO"
+		estado = "SE REQUIERE MÁS DAÑO"
 	return {
 		"estado": estado,
 		"rotos": mini(rotos_en(def["zona"]), int(def["giro_cabeza"])),
@@ -359,7 +359,7 @@ func _revisar_hitos() -> void:
 	for corte in cortes:
 		var limite := int(precio * float(corte))
 		if antes < limite and scrap >= limite:
-			toast.emit("META %s: %s / %s" % [texto, Formulas.abreviar(scrap), Formulas.abreviar(precio)], "good")
+			toast.emit("SIGUIENTE %s: %s / %s" % [texto, Formulas.abreviar(scrap), Formulas.abreviar(precio)], "good")
 
 
 func avanzar_tutorial() -> void:

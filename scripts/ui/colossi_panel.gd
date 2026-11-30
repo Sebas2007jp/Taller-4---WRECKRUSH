@@ -10,7 +10,7 @@ func _init() -> void:
 
 
 func construir() -> void:
-	contenido.add_child(UIKit.etiqueta("Consulta tu progreso y reta a los colosos en sus consolas.", 16))
+	contenido.add_child(UIKit.etiqueta("Mira tu progreso, y asi podras desafiar a cada coloso!!!!!!", 16))
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(0, 430)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -51,6 +51,6 @@ func _tarjeta(def: Dictionary) -> Control:
 	barra.value = float(datos["rotos"]) / float(datos["meta_objetos"])
 	col.add_child(barra)
 	var mejor := Formulas.formato_tiempo(datos["mejor_tiempo"]) if float(datos["mejor_tiempo"]) > 0.0 else "--:--"
-	col.add_child(UIKit.etiqueta("RÉCORD %s · MAESTRÍA %d/2" % [mejor, datos["estrellas"]], 17, GameColors.AMARILLO))
-	col.add_child(UIKit.etiqueta("[%s] MENOS DE %s · [%s] SIN RECIBIR DAÑO" % ["OK" if datos["est_tiempo"] else "--", Formulas.formato_tiempo(def["maestria_segundos"]), "OK" if datos["est_sin_dano"] else "--"], 15))
+	col.add_child(UIKit.etiqueta("MEJOR TIEMPO %s · MAESTRÍA %d/2" % [mejor, datos["estrellas"]], 17, GameColors.AMARILLO))
+	col.add_child(UIKit.etiqueta("[%s] EN MENOS DE %s · [%s] SIN RECIBIR DAÑO" % ["OK" if datos["est_tiempo"] else "--", Formulas.formato_tiempo(def["maestria_segundos"]), "OK" if datos["est_sin_dano"] else "--"], 15))
 	return tarjeta
