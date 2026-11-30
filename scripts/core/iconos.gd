@@ -24,7 +24,7 @@ const ZONAS_BLOQUEADAS := {
 	"chaos_core": preload("res://assets/icons/zones/zone_chaos_core.png"),
 	"future": preload("res://assets/icons/zones/zone_future.png"),
 	"military": preload("res://assets/icons/zones/zone_military.png"),
-	"hall": preload("res://assets/icons/badges/badge_wreck_legend.png"),
+	"hall": JEFE,
 }
 
 

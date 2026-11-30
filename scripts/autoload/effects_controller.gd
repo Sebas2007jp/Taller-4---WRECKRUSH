@@ -50,7 +50,7 @@ func golpe(objeto: Node3D, dano: float, critico: bool) -> void:
 	var punto := objeto.global_position + Vector3(0, _altura(objeto) * 0.6, 0)
 	if GameState.ajustes.get("damage_numbers", true):
 		var color := GameColors.NARANJA if critico else GameColors.BLANCO
-		var texto := Formulas.abreviar(dano) + ("!" if critico else "")
+		var texto := GameConfig.texto_dano(dano) + ("!" if critico else "")
 		numero_flotante(punto, texto, color, 1.5 if critico else 1.0)
 	_chispas(punto, 4 if not critico else 9, GameColors.AMARILLO, 16.0, 0.6)
 	if critico:

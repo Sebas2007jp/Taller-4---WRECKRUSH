@@ -46,7 +46,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	tiempo_juego += delta
+	if not completado:
+		tiempo_juego += delta
 	_tiempo_autoguardado += delta
 	if _tiempo_autoguardado >= GameConfig.AUTOGUARDADO_SEGUNDOS:
 		_tiempo_autoguardado = 0.0
@@ -81,6 +82,7 @@ func reiniciar() -> void:
 	paneles_abiertos = 0
 	boton_wreck = false
 	_scrap_anterior = 0
+	_tiempo_autoguardado = 0.0
 
 
 func nivel_mejora(id: String) -> int:
@@ -143,10 +145,10 @@ func precio_mejora(id: String) -> int:
 func estado_mejora(id: String) -> Dictionary:
 	var def: Dictionary = GameConfig.MEJORAS[id]
 	if nivel_mejora(id) >= int(def["max"]):
-		return {"ok": false, "razon": "MAXED"}
+		return {"ok": false, "razon": "AL MÁXIMO"}
 	var precio := precio_mejora(id)
 	if scrap < precio:
-		return {"ok": false, "razon": "NOT ENOUGH SCRAP", "precio": precio}
+		return {"ok": false, "razon": "FALTA CHATARRA", "precio": precio}
 	return {"ok": true, "razon": "", "precio": precio}
 
 
@@ -200,11 +202,11 @@ func desbloquear_zona(id: String) -> bool:
 	if zona_abierta(id):
 		return true
 	if not gastar_scrap(int(GameConfig.ZONAS[id]["costo"])):
-		toast.emit("NOT ENOUGH SCRAP", "bad")
+		toast.emit("FALTA CHATARRA", "bad")
 		return false
 	zonas.append(id)
 	zona_desbloqueada.emit(id)
-	toast.emit("ISLAND %d · %s UNLOCKED!" % [int(GameConfig.ZONAS[id]["isla"]), GameConfig.ZONAS[id]["nombre"]], "good")
+	toast.emit("¡ISLA %d · %s DESBLOQUEADA!" % [int(GameConfig.ZONAS[id]["isla"]), GameConfig.ZONAS[id]["nombre"]], "good")
 	return true
 
 
@@ -230,15 +232,15 @@ func estrellas(numero: int) -> int:
 func resumen_coloso(numero: int) -> Dictionary:
 	var def: Dictionary = GameConfig.COLOSOS[numero - 1]
 	var entrada: Dictionary = colosos[numero]
-	var estado := "REQUIREMENTS MET"
+	var estado := "REQUISITOS CUMPLIDOS"
 	if not zona_abierta(def["zona"]):
-		estado = "ISLAND LOCKED"
+		estado = "ISLA BLOQUEADA"
 	elif entrada["vencido"]:
-		estado = "MASTERY AVAILABLE" if todos_vencidos() else "DEFEATED · BEAT ALL 3 FOR MASTERY"
+		estado = "MAESTRÍA DISPONIBLE" if todos_vencidos() else "DERROTADO · VENCE A LOS TRES PARA MAESTRÍA"
 	elif rotos_en(def["zona"]) < int(def["giro_cabeza"]):
-		estado = "BREAK MORE OBJECTS"
+		estado = "FALTAN OBJETOS POR ROMPER"
 	elif not puede_retar_coloso(numero):
-		estado = "MORE DAMAGE REQUIRED"
+		estado = "FALTA DAÑO"
 	return {
 		"estado": estado,
 		"rotos": mini(rotos_en(def["zona"]), int(def["giro_cabeza"])),
@@ -321,20 +323,24 @@ func siguiente_meta() -> Dictionary:
 				var precio := Formulas.precio_mejora(float(def["base"]), int(meta[1]), int(def["desfase"]))
 				return {"texto": "%s %d" % [def["nombre"], int(meta[1])], "actual": scrap, "meta": precio, "listo": false}
 			"zona":
-				return {"texto": "ISLAND %d" % int(GameConfig.ZONAS[meta[1]]["isla"]), "actual": scrap, "meta": int(GameConfig.ZONAS[meta[1]]["costo"]), "listo": false}
+				return {"texto": "ISLA %d" % int(GameConfig.ZONAS[meta[1]]["isla"]), "actual": scrap, "meta": int(GameConfig.ZONAS[meta[1]]["costo"]), "listo": false}
 			"coloso":
 				var datos: Dictionary = GameConfig.COLOSOS[int(meta[1]) - 1]
 				var rotos := rotos_en(datos["zona"])
 				var umbral: int = datos["giro_cabeza"]
 				if not zona_abierta(datos["zona"]):
-					return {"texto": "ISLAND %d" % int(GameConfig.ZONAS[datos["zona"]]["isla"]), "actual": scrap, "meta": int(GameConfig.ZONAS[datos["zona"]]["costo"]), "listo": false}
+					return {"texto": "ISLA %d" % int(GameConfig.ZONAS[datos["zona"]]["isla"]), "actual": scrap, "meta": int(GameConfig.ZONAS[datos["zona"]]["costo"]), "listo": false}
 				if rotos < umbral:
-					return {"texto": "WAKE COLOSSUS %d" % int(meta[1]), "actual": rotos, "meta": umbral, "listo": false}
+					return {"texto": "DESPIERTA AL COLOSO %d" % int(meta[1]), "actual": rotos, "meta": umbral, "listo": false}
 				if not puede_retar_coloso(int(meta[1])):
 					var requerido := GameConfig.dano_requerido(int(meta[1]))
-					return {"texto": "DAMAGE %s" % GameConfig.texto_dano(requerido), "actual": int(dano_base_golpe()), "meta": ceili(requerido), "listo": false}
-				return {"texto": "COLOSSUS %d" % int(meta[1]), "actual": 1, "meta": 1, "listo": true}
-	return {"texto": "MASTERY STARS", "actual": 1, "meta": 1, "listo": true}
+					return {"texto": "DAÑO %s" % GameConfig.texto_dano(requerido), "actual": int(dano_base_golpe()), "meta": ceili(requerido), "listo": false}
+				return {"texto": "COLOSO %d" % int(meta[1]), "actual": 1, "meta": 1, "listo": true}
+	var total := 0
+	for numero in colosos:
+		total += estrellas(numero)
+	var maximo := colosos.size() * int(GameConfig.COLOSO["estrellas_maximas"])
+	return {"texto": "ESTRELLAS DE MAESTRÍA", "actual": total, "meta": maximo, "listo": total >= maximo}
 
 
 func _revisar_hitos() -> void:
@@ -345,13 +351,15 @@ func _revisar_hitos() -> void:
 		return
 	var precio: int = meta["meta"]
 	var texto: String = meta["texto"]
+	if not texto.begins_with("ISLA ") and not texto.begins_with("DAÑO ") and not texto.begins_with("VELOCIDAD DE ATAQUE "):
+		return
 	var cortes: Array = [0.5]
-	if texto == "ISLAND 3":
+	if texto == "ISLA 3":
 		cortes.append(0.75)
 	for corte in cortes:
 		var limite := int(precio * float(corte))
 		if antes < limite and scrap >= limite:
-			toast.emit("NEXT %s: %s / %s" % [texto, Formulas.abreviar(scrap), Formulas.abreviar(precio)], "good")
+			toast.emit("META %s: %s / %s" % [texto, Formulas.abreviar(scrap), Formulas.abreviar(precio)], "good")
 
 
 func avanzar_tutorial() -> void:
@@ -412,38 +420,56 @@ func a_diccionario() -> Dictionary:
 	}
 
 
+func _diccionario_guardado(valor: Variant) -> Dictionary:
+	return valor if valor is Dictionary else {}
+
+
+func _numero_guardado(valor: Variant, defecto: float = 0.0) -> float:
+	if not (valor is int or valor is float):
+		return defecto
+	var numero := float(valor)
+	return maxf(numero, 0.0) if is_finite(numero) else defecto
+
+
+func _booleano_guardado(valor: Variant, defecto: bool = false) -> bool:
+	return valor if valor is bool else defecto
+
+
 func desde_diccionario(datos: Dictionary) -> void:
 	reiniciar()
-	scrap = maxi(int(datos.get("scrap", 0)), 0)
-	var guardadas: Dictionary = datos.get("mejoras", {})
+	scrap = int(_numero_guardado(datos.get("scrap")))
+	var guardadas := _diccionario_guardado(datos.get("mejoras"))
 	for id in GameConfig.ORDEN_MEJORAS:
-		mejoras[id] = clampi(int(guardadas.get(id, 0)), 0, int(GameConfig.MEJORAS[id]["max"]))
+		mejoras[id] = int(minf(_numero_guardado(guardadas.get(id)), float(GameConfig.MEJORAS[id]["max"])))
 	zonas = []
-	for id in datos.get("zonas", ["scrap_yard"]):
-		if GameConfig.ZONAS.has(id) and id != "plaza":
+	var zonas_guardadas: Variant = datos.get("zonas", [])
+	if not zonas_guardadas is Array:
+		zonas_guardadas = []
+	for id in zonas_guardadas:
+		if id is String and GameConfig.ZONAS.has(id) and id != "plaza" and not zonas.has(id):
 			zonas.append(String(id))
 	if not zonas.has("scrap_yard"):
 		zonas.append("scrap_yard")
-	var rotos: Dictionary = datos.get("rotos_por_zona", {})
+	var rotos := _diccionario_guardado(datos.get("rotos_por_zona"))
 	for zona in GameConfig.ORDEN_ZONAS:
-		rotos_por_zona[zona] = maxi(int(rotos.get(zona, 0)), 0)
-	var guardados: Dictionary = datos.get("colosos", {})
+		rotos_por_zona[zona] = int(_numero_guardado(rotos.get(zona)))
+	var guardados := _diccionario_guardado(datos.get("colosos"))
 	for numero in colosos:
-		var e: Dictionary = guardados.get(str(numero), {})
+		var e := _diccionario_guardado(guardados.get(str(numero)))
 		for clave in ["vencido", "est_tiempo", "est_sin_dano"]:
-			colosos[numero][clave] = bool(e.get(clave, false))
-		colosos[numero]["mejor_tiempo"] = float(e.get("mejor_tiempo", 0.0))
-	objetos_rotos = int(datos.get("objetos_rotos", 0))
-	golpes = int(datos.get("golpes", 0))
-	dano_total = float(datos.get("dano_total", 0.0))
-	scrap_total = int(datos.get("scrap_total", 0))
-	tiempo_juego = float(datos.get("tiempo_juego", 0.0))
+			colosos[numero][clave] = _booleano_guardado(e.get(clave))
+		colosos[numero]["mejor_tiempo"] = _numero_guardado(e.get("mejor_tiempo"))
+	objetos_rotos = int(_numero_guardado(datos.get("objetos_rotos")))
+	golpes = int(_numero_guardado(datos.get("golpes")))
+	dano_total = _numero_guardado(datos.get("dano_total"))
+	scrap_total = int(_numero_guardado(datos.get("scrap_total")))
+	tiempo_juego = _numero_guardado(datos.get("tiempo_juego"))
 	completado = todos_vencidos()
-	tutorial_paso = int(datos.get("tutorial_paso", 0))
-	tutorial_completo = bool(datos.get("tutorial_completo", false))
-	var ajustes_guardados: Dictionary = datos.get("ajustes", {})
+	tutorial_paso = int(minf(_numero_guardado(datos.get("tutorial_paso")), GameConfig.TUTORIAL.size()))
+	tutorial_completo = _booleano_guardado(datos.get("tutorial_completo")) or tutorial_paso == GameConfig.TUTORIAL.size()
+	var ajustes_guardados := _diccionario_guardado(datos.get("ajustes"))
 	for clave in ajustes.keys():
-		ajustes[clave] = bool(ajustes_guardados.get(clave, ajustes[clave]))
+		ajustes[clave] = _booleano_guardado(ajustes_guardados.get(clave), ajustes[clave])
 	_scrap_anterior = scrap
 
 

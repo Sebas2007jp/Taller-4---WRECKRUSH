@@ -8,7 +8,7 @@ var _confirmar: Button
 
 
 func _init() -> void:
-	super._init("UNLOCK ISLAND", GameColors.AMARILLO, 560.0, Iconos.CANDADO)
+	super._init("DESBLOQUEAR ISLA", GameColors.AMARILLO, 560.0, Iconos.CANDADO)
 
 
 func construir() -> void:
@@ -21,7 +21,7 @@ func construir() -> void:
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("separation", 14)
-	_confirmar = UIKit.boton("UNLOCK", GameColors.AMARILLO.darkened(0.25), Vector2(200, 50), 20)
+	_confirmar = UIKit.boton("DESBLOQUEAR", GameColors.AMARILLO.darkened(0.25), Vector2(200, 50), 20)
 	UIKit.poner_icono(_confirmar, Iconos.SCRAP, 32)
 	_confirmar.pressed.connect(func() -> void:
 		if GameState.desbloquear_zona(zona):
@@ -30,7 +30,7 @@ func construir() -> void:
 		else:
 			Sfx.reproducir("error"))
 	fila.add_child(_confirmar)
-	var cancelar := UIKit.boton("NO THANKS", Color("#4A505C"), Vector2(200, 50), 20)
+	var cancelar := UIKit.boton("CANCELAR", Color("#4A505C"), Vector2(200, 50), 20)
 	UIKit.poner_icono(cancelar, Iconos.CERRAR, 22)
 	cancelar.pressed.connect(cerrar)
 	fila.add_child(cancelar)
@@ -42,5 +42,5 @@ func refrescar() -> void:
 	var def: Dictionary = GameConfig.ZONAS[zona]
 	var costo: int = def["costo"]
 	_icono.texture = Iconos.zona(zona)
-	_texto.text = "ISLAND %d · %s\n%d objects and a colossus\n\nCOST  %s SCRAP\nYOU HAVE  %s SCRAP\n\nOnce paid, it stays open forever." % [int(def["isla"]), def["nombre"], GameConfig.total_objetos(zona), Formulas.abreviar(costo), Formulas.abreviar(GameState.scrap)]
+	_texto.text = "ISLA %d · %s\n%d objetos y un coloso\n\nCOSTO  %s DE CHATARRA\nTIENES  %s DE CHATARRA\n\nUna vez pagada, queda abierta para siempre." % [int(def["isla"]), def["nombre"], GameConfig.total_objetos(zona), Formulas.abreviar(costo), Formulas.abreviar(GameState.scrap)]
 	_confirmar.disabled = GameState.scrap < costo

@@ -34,6 +34,8 @@ func _ready() -> void:
 	_test_victoria_repetida()
 	_test_guardado()
 	_test_guardado_ajustes()
+	_test_correcciones_estado()
+	_test_dano_flotante()
 	_test_seleccion()
 	_test_ritmo()
 	_test_camara()
@@ -60,10 +62,10 @@ func _test_formulas() -> void:
 	for m in range(1, 6):
 		ok = ok and Formulas.precio_mejora(600.0, m, -1) == velocidades[m - 1]
 	_verificar(ok, "precios de ATTACK SPEED 600, 900, 1350, 2025, 3038")
-	_verificar(Formulas.dano_golpe(10.0, 1) == 12.5, "DAMAGE 1 = 12.5")
-	_verificar(Formulas.dano_golpe(10.0, 8) == 30.0, "DAMAGE 8 = 30")
-	_verificar(Formulas.dano_golpe(10.0, 10) == 35.0, "DAMAGE 10 = 35")
-	_verificar(Formulas.dano_golpe(10.0, 12) == 40.0, "DAMAGE 12 = 40")
+	_verificar(Formulas.dano_golpe(10.0, 1) == 12.5, "DAÑO 1 = 12.5")
+	_verificar(Formulas.dano_golpe(10.0, 8) == 30.0, "DAÑO 8 = 30")
+	_verificar(Formulas.dano_golpe(10.0, 10) == 35.0, "DAÑO 10 = 35")
+	_verificar(Formulas.dano_golpe(10.0, 12) == 40.0, "DAÑO 12 = 40")
 	_verificar(_cerca(Formulas.cooldown_ataque(0.45, 3), 0.381, 0.001), "velocidad 3 = golpe cada 0.381 s")
 	_verificar(_cerca(Formulas.cooldown_ataque(0.45, 5), 0.346, 0.001), "velocidad 5 = golpe cada 0.346 s")
 	_verificar(Formulas.golpes_para_romper(30.0, 10.0) == 3 and _cerca(Formulas.segundos_para_romper(3, 0.45), 0.9), "barril: 3 golpes, 0.9 s")
@@ -120,18 +122,18 @@ func _test_economia() -> void:
 	gs.registrar_objeto_roto(GameConfig.objeto_por_id("scrap_yard", "scrap_barrel"), "scrap_yard")
 	gs.registrar_objeto_roto(GameConfig.objeto_por_id("scrap_yard", "wooden_crate"), "scrap_yard")
 	_verificar(gs.scrap == 30, "barril + caja = 30 Scrap")
-	_verificar(not gs.estado_mejora("damage")["ok"] and gs.precio_mejora("damage") == 38, "DAMAGE 1 cuesta 38 y aun no alcanza")
+	_verificar(not gs.estado_mejora("damage")["ok"] and gs.precio_mejora("damage") == 38, "DAÑO 1 cuesta 38 y aun no alcanza")
 	gs.agregar_scrap(8)
 	gs.comprar_mejora("damage")
 	_verificar(gs.scrap == 0 and gs.dano_base_golpe() == 12.5, "comprar DAMAGE 1 cobra 38 y sube a 12.5")
-	_verificar(gs.precio_mejora("damage") == 56, "DAMAGE 2 cuesta 56")
-	_verificar(gs.precio_mejora("attack_speed") == 600, "ATTACK SPEED 1 cuesta 600")
+	_verificar(gs.precio_mejora("damage") == 56, "DAÑO 2 cuesta 56")
+	_verificar(gs.precio_mejora("attack_speed") == 600, "VELOCIDAD DE ATAQUE 1 cuesta 600")
 	_verificar(not gs.desbloquear_zona("downtown"), "Downtown bloqueada sin Scrap")
 	gs.agregar_scrap(1500)
 	_verificar(gs.desbloquear_zona("downtown") and gs.zona_abierta("downtown") and gs.scrap == 0, "Downtown se paga con 1,500 y queda abierta")
 	_verificar(gs.rotos_en("scrap_yard") == 2, "se cuentan los objetos rotos por isla")
 	gs.mejoras["damage"] = 12
-	_verificar(gs.estado_mejora("damage")["razon"] == "MAXED" and gs.puede_retar_coloso(3), "DAMAGE 12 = 40: tope y permite retar al coloso 3")
+	_verificar(gs.estado_mejora("damage")["razon"] == "AL MÁXIMO" and gs.puede_retar_coloso(3), "DAÑO 12 = 40: tope y permite retar al coloso 3")
 	gs.free()
 
 
@@ -155,7 +157,7 @@ func _test_compra_max() -> void:
 	gs.agregar_scrap(4000)
 	_verificar(gs.comprar_max_mejoras("attack_speed") == 1 and gs.scrap == 962 and gs.nivel_mejora("attack_speed") == 5, "velocidad usa su precio de 3038 y su propio limite")
 	var panel := UpgradesPanel.new()
-	_verificar(panel._valor_texto("damage", 1) == "12.5 per hit", "panel muestra el daño decimal completo")
+	_verificar(panel._valor_texto("damage", 1) == "12.5 por golpe", "panel muestra el daño decimal completo")
 	panel.free()
 	gs.free()
 
@@ -163,12 +165,12 @@ func _test_compra_max() -> void:
 func _test_progreso() -> void:
 	print("Progreso y metas")
 	var gs := _nuevo_estado()
-	_verificar(gs.siguiente_meta()["texto"] == "DAMAGE 1" and gs.siguiente_meta()["meta"] == 38, "primera meta: DAMAGE 1 = 38")
+	_verificar(gs.siguiente_meta()["texto"] == "DAÑO 1" and gs.siguiente_meta()["meta"] == 38, "primera meta: DAMAGE 1 = 38")
 	for n in 6:
 		gs.mejoras["damage"] = n + 1
-	_verificar(gs.siguiente_meta()["texto"] == "WAKE COLOSSUS 1", "con daño 25 (nivel 6) toca despertar al coloso 1")
+	_verificar(gs.siguiente_meta()["texto"] == "DESPIERTA AL COLOSO 1", "con daño 25 (nivel 6) toca despertar al coloso 1")
 	gs.rotos_por_zona["scrap_yard"] = 29
-	_verificar(gs.siguiente_meta()["texto"] == "COLOSSUS 1" and gs.siguiente_meta()["listo"], "con 29 objetos rotos el coloso 1 esta listo")
+	_verificar(gs.siguiente_meta()["texto"] == "COLOSO 1" and gs.siguiente_meta()["listo"], "con 29 objetos rotos el coloso 1 esta listo")
 	var r1: Dictionary = gs.registrar_victoria_coloso(1, 62.0, false, false)
 	_verificar(r1["scrap"] == 1500 and gs.scrap == 1500 and gs.coloso_vencido_p(1), "coloso 1: premio 1,500 Scrap")
 	_verificar(_cerca(float(gs.colosos[1]["mejor_tiempo"]), 62.0), "primera victoria registra el mejor tiempo")
@@ -186,11 +188,11 @@ func _test_progreso() -> void:
 	copia.desde_diccionario(JSON.parse_string(JSON.stringify(gs.a_diccionario())))
 	_verificar(_cerca(float(copia.colosos[1]["mejor_tiempo"]), 45.0), "record de maestria persiste al convertir a JSON y cargar")
 	copia.free()
-	_verificar(gs.siguiente_meta()["texto"] == "ISLAND 2" and gs.siguiente_meta()["meta"] == 1500, "tras el coloso 1 la meta es la puerta de 1,500 y su premio la paga")
+	_verificar(gs.siguiente_meta()["texto"] == "ISLA 2" and gs.siguiente_meta()["meta"] == 1500, "tras el coloso 1 la meta es la puerta de 1,500 y su premio la paga")
 	gs.zonas.append("downtown")
 	gs.mejoras["damage"] = 10
 	gs.rotos_por_zona["downtown"] = 24
-	_verificar(gs.siguiente_meta()["texto"] == "COLOSSUS 2" and gs.siguiente_meta()["listo"], "con daño 35 y 24 objetos el coloso 2 esta listo")
+	_verificar(gs.siguiente_meta()["texto"] == "COLOSO 2" and gs.siguiente_meta()["listo"], "con daño 35 y 24 objetos el coloso 2 esta listo")
 	_verificar(not gs.completado, "no hay final hasta vencer a los 3")
 	var r2: Dictionary = gs.registrar_victoria_coloso(2, 76.0, false, false)
 	_verificar(r2["scrap"] == 3600, "coloso 2: premio 3,600 Scrap")
@@ -217,21 +219,21 @@ func _test_progreso() -> void:
 func _test_resumen_colosos() -> void:
 	print("Panel de progreso de colosos")
 	var gs := _nuevo_estado()
-	_verificar(gs.resumen_coloso(2)["estado"] == "ISLAND LOCKED", "resumen indica isla bloqueada")
-	_verificar(gs.resumen_coloso(1)["estado"] == "BREAK MORE OBJECTS", "resumen indica que faltan objetos")
+	_verificar(gs.resumen_coloso(2)["estado"] == "ISLA BLOQUEADA", "resumen indica isla bloqueada")
+	_verificar(gs.resumen_coloso(1)["estado"] == "FALTAN OBJETOS POR ROMPER", "resumen indica que faltan objetos")
 	gs.rotos_por_zona["scrap_yard"] = 100
 	var resumen: Dictionary = gs.resumen_coloso(1)
-	_verificar(resumen["rotos"] == 29 and resumen["estado"] == "MORE DAMAGE REQUIRED", "barra limita los objetos y avisa que falta daño")
+	_verificar(resumen["rotos"] == 29 and resumen["estado"] == "FALTA DAÑO", "barra limita los objetos y avisa que falta daño")
 	gs.mejoras["damage"] = 6
-	_verificar(gs.resumen_coloso(1)["estado"] == "REQUIREMENTS MET", "requisitos completos permiten ir a la consola")
+	_verificar(gs.resumen_coloso(1)["estado"] == "REQUISITOS CUMPLIDOS", "requisitos completos permiten ir a la consola")
 	gs.registrar_victoria_coloso(1, 62.0, false, false)
 	resumen = gs.resumen_coloso(1)
-	_verificar(resumen["estado"] == "DEFEATED · BEAT ALL 3 FOR MASTERY" and _cerca(resumen["mejor_tiempo"], 62.0), "victoria muestra record y explica el bloqueo de maestria")
+	_verificar(resumen["estado"] == "DERROTADO · VENCE A LOS TRES PARA MAESTRÍA" and _cerca(resumen["mejor_tiempo"], 62.0), "victoria muestra record y explica el bloqueo de maestria")
 	gs.zonas.append("downtown")
 	gs.zonas.append("industrial")
 	gs.registrar_victoria_coloso(2, 80.0, false, false)
 	gs.registrar_victoria_coloso(3, 90.0, false, false)
-	_verificar(gs.resumen_coloso(1)["estado"] == "MASTERY AVAILABLE", "vencer los tres habilita maestria en el resumen")
+	_verificar(gs.resumen_coloso(1)["estado"] == "MAESTRÍA DISPONIBLE", "vencer los tres habilita maestria en el resumen")
 	gs.registrar_victoria_coloso(1, 49.0, false, true)
 	resumen = gs.resumen_coloso(1)
 	_verificar(resumen["est_tiempo"] and not resumen["est_sin_dano"] and resumen["estrellas"] == 1, "resumen distingue la estrella de tiempo de la de no recibir daño")
@@ -305,6 +307,55 @@ func _test_guardado_ajustes() -> void:
 	gs.borrar_guardado()
 	gs.free()
 	copia.free()
+
+
+func _test_correcciones_estado() -> void:
+	print("Correcciones de progreso y guardado")
+	var gs := _nuevo_estado()
+	gs.mejoras = {"damage": 12, "attack_speed": 5}
+	gs.zonas = ["scrap_yard", "downtown", "industrial"]
+	for numero in gs.colosos:
+		gs.colosos[numero]["vencido"] = true
+	gs.colosos[1]["est_tiempo"] = true
+	var meta: Dictionary = gs.siguiente_meta()
+	_verificar(meta["actual"] == 1 and meta["meta"] == 6 and not meta["listo"], "maestria refleja una estrella de seis y no se marca terminada")
+	for numero in gs.colosos:
+		gs.colosos[numero]["est_tiempo"] = true
+		gs.colosos[numero]["est_sin_dano"] = true
+	_verificar(gs.siguiente_meta()["actual"] == 6 and gs.siguiente_meta()["listo"], "seis estrellas completan la meta")
+	gs.tiempo_juego = 125.0
+	gs.completado = true
+	gs._process(10.0)
+	_verificar(_cerca(gs.tiempo_juego, 125.0), "el tiempo final no aumenta despues de completar el juego")
+	var cargado := _nuevo_estado()
+	cargado.desde_diccionario(JSON.parse_string(JSON.stringify(gs.a_diccionario())))
+	cargado._process(5.0)
+	_verificar(cargado.completado and _cerca(cargado.tiempo_juego, 125.0), "cargar una partida terminada conserva el tiempo final")
+	cargado.free()
+	gs.reiniciar()
+	gs._process(1.5)
+	_verificar(_cerca(gs.tiempo_juego, 1.5), "el reloj sigue funcionando en partidas sin terminar")
+	gs.mejoras["damage"] = 6
+	var avisos: Array = []
+	gs.toast.connect(func(t: String, _tipo: String) -> void: avisos.append(t))
+	gs.agregar_scrap(20)
+	_verificar(avisos.is_empty(), "ganar moneda no anuncia progreso de una meta de objetos")
+	gs.desde_diccionario({"scrap": 777, "mejoras": [], "zonas": null, "rotos_por_zona": false, "colosos": {"1": []}, "ajustes": [], "tiempo_juego": -20, "tutorial_paso": 999, "golpes": "error"})
+	_verificar(gs.scrap == 777 and gs.nivel_mejora("damage") == 0 and gs.zona_abierta("scrap_yard"), "campos de tipo incorrecto no interrumpen la carga")
+	_verificar(gs.tiempo_juego == 0.0 and gs.golpes == 0 and gs.tutorial_paso <= GameConfig.TUTORIAL.size(), "numeros dañados se restauran dentro de sus limites")
+	gs.free()
+
+
+func _test_dano_flotante() -> void:
+	var objetivo := Node3D.new()
+	add_child(objetivo)
+	get_node("/root/Fx").golpe(objetivo, 12.5, false)
+	var encontrado := false
+	for hijo in get_children():
+		if hijo is Label3D and hijo.text == "12.5":
+			encontrado = true
+	_verificar(encontrado, "numero de daño flotante conserva el decimal")
+	objetivo.queue_free()
 
 
 func _test_seleccion() -> void:
@@ -436,14 +487,14 @@ func _test_coloso() -> void:
 	await get_tree().process_frame
 	_verificar(c.placas.size() == 4 and c.placas[0].vida_max == 1200.0 and c.nucleo.vida_max == 900.0, "coloso 3: placas de 1,200 y nucleo de 900")
 	_verificar(c.estado == Coloso.Estado.INACTIVO and not c.esta_encendido(), "empieza dormido")
-	_verificar(c._texto_consola().begins_with("Colossus asleep"), "consola apagada hasta romper 24 objetos")
+	_verificar(c._texto_consola().begins_with("Coloso dormido"), "consola apagada hasta romper 24 objetos")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "dormido no se puede retar")
 	gs.rotos_por_zona["industrial"] = 12
 	c.refrescar_aspecto()
 	_verificar(c._material_ojos.albedo_color == GameColors.ROJO, "con 12 objetos rotos los ojos se ponen rojos")
 	gs.rotos_por_zona["industrial"] = 24
-	_verificar(c.esta_encendido() and c._texto_consola() == "DAMAGE 40 REQUIRED", "con 24 objetos se enciende, pero pide daño 40")
+	_verificar(c.esta_encendido() and c._texto_consola() == "SE REQUIERE DAÑO 40", "con 24 objetos se enciende, pero pide daño 40")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "con daño menor a 40 la consola no deja retar")
 	gs.mejoras["damage"] = 12
@@ -472,12 +523,14 @@ func _test_coloso() -> void:
 	_verificar(c.estado == Coloso.Estado.DERROTADO and gs.coloso_vencido_p(3), "nucleo roto: victoria registrada")
 	_verificar(c._material_ojos.albedo_color == Coloso.COLOR_OJO_VERDE, "al vencerlo los ojos pasan a verde")
 	c.reiniciar()
-	_verificar(c._texto_consola().begins_with("DAMAGE") == false and c._texto_consola().find("defeated") >= 0, "vencido y sin los otros 2: no se puede repetir")
+	_verificar(c._texto_consola().begins_with("DAÑO") == false and c._texto_consola().find("derrotado") >= 0, "vencido y sin los otros 2: no se puede repetir")
 	gs.colosos[1]["vencido"] = true
 	gs.colosos[2]["vencido"] = true
-	_verificar(c._texto_consola().begins_with("Mastery"), "con los 3 vencidos se habilita la maestria")
+	_verificar(c._texto_consola().begins_with("Maestría"), "con los 3 vencidos se habilita la maestria")
 	c.iniciar_pelea(true)
 	c.actualizar(GameConfig.COLOSO["duracion_intro"] + 0.1)
+	var aviso_pendiente := BossWarning.mostrar(c, Vector3.ZERO, 14.0, 1.5)
 	c.actualizar(GameConfig.COLOSO["inactividad_reinicio"] + 0.1)
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "60 s sin actividad reinicia la pelea")
+	_verificar(aviso_pendiente != null and aviso_pendiente.is_queued_for_deletion(), "reiniciar el jefe elimina los ataques pendientes")
 	c.queue_free()
