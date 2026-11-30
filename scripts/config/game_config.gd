@@ -20,7 +20,7 @@ const ZONAS := {
 	"plaza": {"nombre": "uNIEMPRESARIAL", "centro": Vector2(0, 0), "costo": 0, "tinte": Color("#FFB070"), "material": "WR_PlazaTiles", "baldosa": 16.0, "icono": "res://assets/brand/logo_icon.png"},
 	"scrap_yard": {"nombre": "ISLA MALVADA MANO", "isla": 1, "centro": Vector2(0, -240), "costo": 0, "tinte": Color("#FFA45C"), "material": "WR_ScrapDirt", "baldosa": 18.0, "icono": "res://assets/icons/zones/zone_scrap_yard.png"},
 	"downtown": {"nombre": "UNICENTRO", "isla": 2, "centro": Vector2(240, -240), "costo": 1500, "multiplicador_scrap": 2.0, "tinte": Color("#E8A0B8"), "material": "WR_Sidewalk", "baldosa": 14.0, "icono": "res://assets/icons/zones/zone_downtown.png"},
-	"industrial": {"nombre": "ÉXITO SECUESTRADO", "isla": 3, "centro": Vector2(240, 0), "costo": 1, "multiplicador_scrap": 3.0, "tinte": Color("#A9B6CC"), "material": "WR_FactoryConcrete", "baldosa": 18.0, "icono": "res://assets/icons/zones/zone_industrial.png"},
+	"industrial": {"nombre": "ÉXITO SECUESTRADO", "isla": 3, "centro": Vector2(240, 0), "costo": 6000, "multiplicador_scrap": 3.0, "tinte": Color("#A9B6CC"), "material": "WR_FactoryConcrete", "baldosa": 18.0, "icono": "res://assets/icons/zones/zone_industrial.png"},
 }
 
 const ORDEN_ZONAS := ["scrap_yard", "downtown", "industrial"]
@@ -79,7 +79,7 @@ const MARTILLO := {"nombre": "MARTILLO CON LOS PODERES", "dano": 10.0, "cooldown
 
 const COLOSOS := [
 	{"numero": 1, "id": "scrap_colossus", "nombre": "PETRO", "zona": "scrap_yard", "dano_requerido": 25.0, "recompensa": 1500, "maestria_segundos": 50.0, "ojos_rojos": 15, "giro_cabeza": 29, "color": Color("#7A3B24"), "modelo": "ScrapColossus", "escala": 0.68},
-	{"numero": 2, "id": "downtown_crusher", "nombre": "ABELARDO", "zona": "downtown", "dano_requerido": 3.0, "recompensa": 3600, "maestria_segundos": 60.0, "ojos_rojos": 12, "giro_cabeza": 1, "color": Color("#4E5F77"), "modelo": "DowntownCrusher", "escala": 0.7},
+	{"numero": 2, "id": "downtown_crusher", "nombre": "ABELARDO", "zona": "downtown", "dano_requerido": 35.0, "recompensa": 3600, "maestria_segundos": 60.0, "ojos_rojos": 12, "giro_cabeza": 24, "color": Color("#4E5F77"), "modelo": "DowntownCrusher", "escala": 0.7},
 	{"numero": 3, "id": "industrial_titan", "nombre": "POLO POLO", "zona": "industrial", "dano_requerido": 40.0, "recompensa": 0, "maestria_segundos": 70.0, "ojos_rojos": 12, "giro_cabeza": 24, "color": Color("#8C5A1A"), "modelo": "IndustrialTitan", "escala": 0.62},
 ]
 

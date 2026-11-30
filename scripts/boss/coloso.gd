@@ -340,6 +340,10 @@ func _derrotar() -> void:
 
 
 func _reiniciar_partes() -> void:
+	for hijo in get_children():
+		if hijo is BossWarning:
+			hijo.set_process(false)
+			hijo.queue_free()
 	for placa in placas:
 		placa.reiniciar(true)
 		placa.establecer_vulnerable(false)
@@ -402,7 +406,7 @@ func _lanzar_aviso(centro: Vector3, radio: float, radio_interior: float = 0.0) -
 
 
 func _resolver_impacto(aviso: BossWarning) -> void:
-	if jugador == null or jugador.muerto or not en_pelea():
+	if aviso.is_queued_for_deletion() or jugador == null or jugador.muerto or not en_pelea():
 		return
 	if aviso.contiene(jugador.global_position) and not jugador.esta_en_el_aire():
 		jugador.tomar_dano(float(GameConfig.COLOSO["dano"]))

@@ -17,7 +17,7 @@ func construir() -> void:
 
 func refrescar() -> void:
 	limpiar(_lista)
-	_lista.add_child(UIKit.con_icono(Iconos.SCRAP, UIKit.etiqueta("SCRAP  %s" % Formulas.abreviar(GameState.scrap), 22, GameColors.AMARILLO), 32))
+	_lista.add_child(UIKit.con_icono(Iconos.SCRAP, UIKit.etiqueta("CHATARRA  %s" % Formulas.abreviar(GameState.scrap), 22, GameColors.AMARILLO), 32))
 	for id in GameConfig.ORDEN_MEJORAS:
 		_lista.add_child(_tarjeta(id, GameConfig.MEJORAS[id]))
 	var requisito := "Los colosos requieren DAÑO 25 / 35 / 40 (niveles 6 / 10 / 12)."

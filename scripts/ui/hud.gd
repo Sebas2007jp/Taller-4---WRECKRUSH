@@ -127,7 +127,7 @@ func _construir_centro() -> void:
 	recursos.alignment = BoxContainer.ALIGNMENT_CENTER
 	recursos.add_theme_constant_override("separation", 12)
 	recursos.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scrap = _pildora(recursos, "SCRAP 0", GameColors.AMARILLO, Iconos.SCRAP)
+	_scrap = _pildora(recursos, "CHATARRA 0", GameColors.AMARILLO, Iconos.SCRAP)
 	raiz.add_child(recursos)
 	var meta := PanelContainer.new()
 	meta.add_theme_stylebox_override("panel", UIKit.estilo(Color(0.17, 0.18, 0.21, 0.85), GameColors.AMARILLO.darkened(0.3), 10, 2, 6))
@@ -218,6 +218,8 @@ func _construir_tutorial() -> void:
 	_tutorial_paso = UIKit.etiqueta("", 14, Color("#8A909C"))
 	col.add_child(_tutorial_paso)
 	_tutorial_titulo = UIKit.etiqueta("", 22, GameColors.AMARILLO)
+	_tutorial_titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(UIKit.con_icono(Iconos.FLECHA, _tutorial_titulo, 24))
 	_tutorial_texto = UIKit.etiqueta("", 16)
 	_tutorial_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
