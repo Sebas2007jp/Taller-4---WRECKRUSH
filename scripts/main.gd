@@ -36,6 +36,7 @@ func _ready() -> void:
 	hud.name = "Hud"
 	hud.jugador = jugador
 	add_child(hud)
+	hud.paneles["colossi"].viaje_pedido.connect(viajar_a)
 	ciudad.panel_pedido.connect(hud.abrir_panel)
 	ciudad.viaje_pedido.connect(viajar_a)
 	jugador.murio.connect(_al_morir)
@@ -57,10 +58,20 @@ func _process(delta: float) -> void:
 
 
 func viajar_a(destino: String) -> void:
+	if destino.begins_with("coloso:"):
+		var zona := destino.trim_prefix("coloso:")
+		if not GameState.zona_abierta(zona):
+			return
+		var jefe := ciudad.coloso_de(zona)
+		if jefe != null:
+			_reiniciar_colosos()
+			jugador.teletransportar(jefe.consola.global_position + Vector3(0, 3, 8))
+		return
 	if destino == "plaza":
 		_reiniciar_colosos()
 		jugador.teletransportar(CityWorld.PUNTO_PLAZA + Vector3(0, 0, -20))
 	elif GameState.zona_abierta(destino):
+		_reiniciar_colosos()
 		jugador.teletransportar(CityWorld.PUNTOS_ENTRADA[destino])
 	else:
 		hud.abrir_panel("unlock_" + destino)

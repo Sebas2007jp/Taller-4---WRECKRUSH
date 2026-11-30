@@ -5,11 +5,11 @@ signal murio
 signal salud_cambio(salud: float, maxima: float)
 signal recibio_dano
 
-const ACELERACION := 80.0
-const FRICCION := 115.0
-const VELOCIDAD := 75.0
-const VELOCIDAD_SALTO := 18
-const GRAVEDAD := 40
+const ACELERACION := 110.0
+const FRICCION := 100.0
+const VELOCIDAD := 22.0
+const VELOCIDAD_SALTO := 4.0 * GameConfig.SALTO_ALTURA_METROS / GameConfig.METROS_POR_STUD / GameConfig.SALTO_TIEMPO_AIRE
+const GRAVEDAD := 8.0 * GameConfig.SALTO_ALTURA_METROS / GameConfig.METROS_POR_STUD / (GameConfig.SALTO_TIEMPO_AIRE * GameConfig.SALTO_TIEMPO_AIRE)
 const ALTURA_CAPSULA := 5.0
 const RADIO_CAPSULA := 1.0
 const INTERVALO_PUNTO_SEGURO := 0.5
@@ -17,7 +17,7 @@ const POSE_DESCANSO := 0.87
 const POSE_PREPARADO := 2.1
 const POSE_GOLPE := -0.35
 const VELOCIDAD_GIRO := 3.0
-const FACTOR_RETROCESO := 0.6
+const FACTOR_RETROCESO := 0.8
 
 var camara: CameraController
 var salud: float = GameConfig.VIDA_JUGADOR
@@ -101,6 +101,8 @@ func _physics_process(delta: float) -> void:
 	var horizontal := Vector2(velocity.x, velocity.z)
 	if absf(avance) > 0.01:
 		var factor := 1.0 if avance > 0.0 else FACTOR_RETROCESO
+		if Input.is_action_pressed("sprint"):
+			factor *= 1.4
 		var meta := direccion_adelante(_modelo.rotation.y) * avance * VELOCIDAD * factor
 		horizontal = horizontal.move_toward(meta, ACELERACION * delta)
 	else:

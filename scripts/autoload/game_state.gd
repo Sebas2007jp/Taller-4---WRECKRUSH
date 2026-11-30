@@ -129,7 +129,7 @@ func registrar_golpe(dano: float) -> void:
 
 
 func registrar_objeto_roto(def: Dictionary, zona: String) -> int:
-	var pago := roundi(float(def["scrap"]) * GameConfig.multiplicador_scrap(zona))
+	var pago := roundi(float(def["scrap"]) * GameConfig.multiplicador_scrap(zona) * 2.0)
 	agregar_scrap(pago)
 	objetos_rotos += 1
 	rotos_por_zona[zona] = int(rotos_por_zona.get(zona, 0)) + 1

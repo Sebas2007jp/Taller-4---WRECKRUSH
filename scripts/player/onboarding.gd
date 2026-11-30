@@ -22,8 +22,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if GameState.tutorial_completo or jugador == null:
+	if jugador == null or jugador.muerto or GameState.hay_panel_abierto():
 		_flecha.visible = false
+		return
+	if GameState.tutorial_completo:
+		_actualizar_flecha(-1)
 		return
 	var paso := GameState.tutorial_paso
 	if paso != _paso_visto:
@@ -54,6 +57,8 @@ func _paso_cumplido(paso: int) -> bool:
 
 
 func objetivo_para(paso: int) -> Variant:
+	if paso == -1:
+		return _objetivo_progreso()
 	match paso:
 		1, 2, 4:
 			var distrito := AmbienceController.distrito_en(jugador.global_position)
@@ -65,12 +70,45 @@ func objetivo_para(paso: int) -> Variant:
 	return null
 
 
-func _destructible_cercano() -> Variant:
+func _objetivo_progreso() -> Variant:
+	for meta in GameState.plan_de_metas():
+		if GameState._meta_cumplida(meta):
+			continue
+		if meta[0] == "zona":
+			var centro: Vector2 = GameConfig.ZONAS[meta[1]]["centro"]
+			return Vector3(centro.x - 106.0, 0, centro.y)
+		if meta[0] == "damage" or meta[0] == "attack_speed":
+			if GameState.estado_mejora(meta[0])["ok"]:
+				return Vector3(74, 0, -20)
+			var zona := "scrap_yard"
+			for id in GameConfig.ORDEN_ZONAS:
+				if GameState.zona_abierta(id):
+					zona = id
+			return _buscar_en_zona(zona)
+		if meta[0] == "coloso":
+			var def: Dictionary = GameConfig.COLOSOS[int(meta[1]) - 1]
+			if not GameState.zona_abierta(def["zona"]):
+				return CityWorld.PUNTOS_ENTRADA[def["zona"]]
+			if GameState.rotos_en(def["zona"]) < int(def["giro_cabeza"]):
+				return _buscar_en_zona(def["zona"])
+			for c in get_tree().get_nodes_in_group("colosos"):
+				if c.numero == int(meta[1]):
+					return c.consola.global_position
+	return null
+
+
+func _buscar_en_zona(zona: String) -> Variant:
+	if AmbienceController.distrito_en(jugador.global_position) != zona:
+		return CityWorld.PUNTOS_ENTRADA[zona]
+	return _destructible_cercano(zona)
+
+
+func _destructible_cercano(zona: String = "scrap_yard") -> Variant:
 	var mejor: Node3D = null
 	var mejor_d := INF
 	for nodo in get_tree().get_nodes_in_group("destructibles"):
 		var d := nodo as Destructible
-		if d == null or not d.activo or d.zona != "scrap_yard":
+		if d == null or not d.activo or d.zona != zona:
 			continue
 		var dist := d.global_position.distance_to(jugador.global_position)
 		if dist < mejor_d:

@@ -78,7 +78,7 @@ func _anclar(c: Control, preset: int, izq: float, arr: float, der: float, aba: f
 func _texto_meta(meta: Dictionary) -> String:
 	if meta["listo"]:
 		return "LISTO: %s" % meta["texto"]
-	return "SIGUIENTE: %s  %s/%s" % [meta["texto"], Formulas.abreviar(meta["actual"]), Formulas.abreviar(meta["meta"])]
+	return "SIGUIENTE: %s  %s/%s\nSigue la flecha · B: progreso y viaje rápido" % [meta["texto"], Formulas.abreviar(meta["actual"]), Formulas.abreviar(meta["meta"])]
 
 
 func _construir_perfil() -> void:

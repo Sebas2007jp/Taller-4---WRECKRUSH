@@ -78,9 +78,9 @@ const ORDEN_MEJORAS := ["damage", "attack_speed"]
 const MARTILLO := {"nombre": "MARTILLO CON LOS PODERES", "dano": 10.0, "cooldown": 0.45, "alcance": 11.0, "color": Color("#B7BCC4"), "modelo": "ScrapHammer", "icono": "res://assets/icons/tools/tool_scrap_hammer.png"}
 
 const COLOSOS := [
-	{"numero": 1, "id": "scrap_colossus", "nombre": "PETRO", "zona": "scrap_yard", "dano_requerido": 25.0, "recompensa": 1500, "maestria_segundos": 50.0, "ojos_rojos": 15, "giro_cabeza": 29, "color": Color("#7A3B24"), "modelo": "ScrapColossus", "escala": 0.68},
-	{"numero": 2, "id": "downtown_crusher", "nombre": "ABELARDO", "zona": "downtown", "dano_requerido": 35.0, "recompensa": 3600, "maestria_segundos": 60.0, "ojos_rojos": 12, "giro_cabeza": 24, "color": Color("#4E5F77"), "modelo": "DowntownCrusher", "escala": 0.7},
-	{"numero": 3, "id": "industrial_titan", "nombre": "POLO POLO", "zona": "industrial", "dano_requerido": 40.0, "recompensa": 0, "maestria_segundos": 70.0, "ojos_rojos": 12, "giro_cabeza": 24, "color": Color("#8C5A1A"), "modelo": "IndustrialTitan", "escala": 0.62},
+	{"numero": 1, "id": "scrap_colossus", "nombre": "PETRO", "zona": "scrap_yard", "dano_requerido": 25.0, "recompensa": 1500, "maestria_segundos": 50.0, "ojos_rojos": 7, "giro_cabeza": 14, "color": Color("#7A3B24"), "modelo": "ScrapColossus", "escala": 0.68},
+	{"numero": 2, "id": "downtown_crusher", "nombre": "ABELARDO", "zona": "downtown", "dano_requerido": 35.0, "recompensa": 3600, "maestria_segundos": 60.0, "ojos_rojos": 8, "giro_cabeza": 16, "color": Color("#4E5F77"), "modelo": "DowntownCrusher", "escala": 0.7},
+	{"numero": 3, "id": "industrial_titan", "nombre": "POLO POLO", "zona": "industrial", "dano_requerido": 40.0, "recompensa": 0, "maestria_segundos": 70.0, "ojos_rojos": 9, "giro_cabeza": 18, "color": Color("#8C5A1A"), "modelo": "IndustrialTitan", "escala": 0.62},
 ]
 
 const COLOSO := {

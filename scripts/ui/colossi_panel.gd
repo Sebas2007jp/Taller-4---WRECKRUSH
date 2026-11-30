@@ -1,8 +1,11 @@
 class_name ColossiPanel
 extends BasePanel
 
+signal viaje_pedido(destino: String)
+
 var _lista: VBoxContainer
 var _scroll: ScrollContainer
+var _resumen: Label
 
 
 func _init() -> void:
@@ -10,7 +13,8 @@ func _init() -> void:
 
 
 func construir() -> void:
-	contenido.add_child(UIKit.etiqueta("Mira tu progreso, y asi podras desafiar a cada coloso!!!!!!", 16))
+	_resumen = UIKit.etiqueta("", 16)
+	contenido.add_child(_resumen)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(0, 430)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -27,6 +31,7 @@ func construir() -> void:
 
 
 func refrescar() -> void:
+	_resumen.text = "Objetos destruidos: %d · Daño acumulado: %s" % [GameState.objetos_rotos, GameConfig.texto_dano(GameState.dano_total)]
 	limpiar(_lista)
 	for def in GameConfig.COLOSOS:
 		_lista.add_child(_tarjeta(def))
@@ -53,4 +58,11 @@ func _tarjeta(def: Dictionary) -> Control:
 	var mejor := Formulas.formato_tiempo(datos["mejor_tiempo"]) if float(datos["mejor_tiempo"]) > 0.0 else "--:--"
 	col.add_child(UIKit.etiqueta("MEJOR TIEMPO %s · MAESTRÍA %d/2" % [mejor, datos["estrellas"]], 17, GameColors.AMARILLO))
 	col.add_child(UIKit.etiqueta("[%s] EN MENOS DE %s · [%s] SIN RECIBIR DAÑO" % ["OK" if datos["est_tiempo"] else "--", Formulas.formato_tiempo(def["maestria_segundos"]), "OK" if datos["est_sin_dano"] else "--"], 15))
+	var falta := maxf(float(datos["dano_requerido"]) - float(datos["dano"]), 0.0)
+	col.add_child(UIKit.etiqueta("Falta daño: %s · Objetos pendientes: %d" % [GameConfig.texto_dano(falta), int(datos["meta_objetos"]) - int(datos["rotos"])], 15))
+	var ir := UIKit.boton("IR AL COLOSO" if GameState.zona_abierta(def["zona"]) else "VER DESBLOQUEO", GameColors.NARANJA, Vector2(0, 36), 15)
+	ir.pressed.connect(func() -> void:
+		cerrar()
+		viaje_pedido.emit(("coloso:" if GameState.zona_abierta(def["zona"]) else "") + String(def["zona"])))
+	col.add_child(ir)
 	return tarjeta

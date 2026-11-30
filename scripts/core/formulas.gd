@@ -31,15 +31,15 @@ static func segundos_para_romper(golpes: int, cooldown: float) -> float:
 
 
 static func vida_placa(numero_coloso: int) -> float:
-	return 800.0 + 200.0 * (numero_coloso - 1)
+	return 500.0 + 150.0 * (numero_coloso - 1)
 
 
 static func vida_nucleo(numero_coloso: int) -> float:
-	return 700.0 + 100.0 * (numero_coloso - 1)
+	return 500.0 + 100.0 * (numero_coloso - 1)
 
 
 static func intervalo_golpe_suelo(numero_coloso: int) -> float:
-	return 3.0 - numero_coloso
+	return 7.0 - numero_coloso
 
 
 static func studs_a_metros(studs: float) -> float:

@@ -72,15 +72,15 @@ func _test_formulas() -> void:
 	_verificar(Formulas.golpes_para_romper(300.0, 10.0) == 30 and _cerca(Formulas.segundos_para_romper(30, 0.45), 13.05), "coche: 30 golpes, 13.05 s")
 	_verificar(Formulas.golpes_para_romper(1200.0, 10.0) == 120 and _cerca(Formulas.segundos_para_romper(120, 0.45), 53.55), "contenedor: 120 golpes, 53.55 s")
 	_verificar(Formulas.golpes_para_romper(4800.0, 30.0) == 160 and _cerca(Formulas.segundos_para_romper(160, 0.45), 71.55), "kiosco con daño 30: 160 golpes, 71.55 s")
-	_verificar(Formulas.vida_placa(1) == 800.0 and Formulas.vida_placa(2) == 1000.0 and Formulas.vida_placa(3) == 1200.0, "placas 800 / 1,000 / 1,200")
-	_verificar(Formulas.vida_nucleo(1) == 700.0 and Formulas.vida_nucleo(3) == 900.0, "nucleos 700 / 800 / 900")
+	_verificar(Formulas.vida_placa(1) == 500.0 and Formulas.vida_placa(2) == 650.0 and Formulas.vida_placa(3) == 800.0, "placas 500 / 650 / 800")
+	_verificar(Formulas.vida_nucleo(1) == 500.0 and Formulas.vida_nucleo(3) == 700.0, "núcleos 500 / 600 / 700")
 	_verificar(Formulas.intervalo_golpe_suelo(1) == 6.0 and Formulas.intervalo_golpe_suelo(3) == 4.0, "golpe al suelo cada 6 / 5 / 4 s")
-	var altura := 1.0 / GameConfig.METROS_POR_STUD
-	var v := Formulas.velocidad_salto(altura, 0.9)
-	var g := Formulas.gravedad_salto(altura, 0.9)
-	_verificar(_cerca(2.0 * v / g, 0.9) and _cerca(v * v / (2.0 * g), altura), "salto: 1 m de alto y 0.9 s en el aire")
+	var altura := GameConfig.SALTO_ALTURA_METROS / GameConfig.METROS_POR_STUD
+	var v := Formulas.velocidad_salto(altura, GameConfig.SALTO_TIEMPO_AIRE)
+	var g := Formulas.gravedad_salto(altura, GameConfig.SALTO_TIEMPO_AIRE)
+	_verificar(_cerca(2.0 * v / g, GameConfig.SALTO_TIEMPO_AIRE) and _cerca(v * v / (2.0 * g), altura), "salto: altura y duración coinciden con la configuración")
 	_verificar(_cerca(Player.VELOCIDAD_SALTO, v, 0.05) and _cerca(Player.GRAVEDAD, g, 0.05), "el jugador usa esos valores de salto")
-	_verificar(_cerca(Formulas.studs_a_metros(Player.VELOCIDAD), 4.5, 0.05), "caminar = 4.5 m/s")
+	_verificar(_cerca(Formulas.studs_a_metros(Player.VELOCIDAD), 6.16, 0.05), "caminar = 6.16 m/s")
 	_verificar(_cerca(Formulas.studs_a_metros(GameState_alcance()), 3.0, 0.1), "alcance del golpe = 3 m")
 	_verificar(_cerca(Formulas.studs_a_metros(195.0), 55.0, 0.5), "spawn a Scrap Yard = 55 m")
 	_verificar(Formulas.abreviar(1500) == "1.5K" and Formulas.abreviar(6000) == "6K" and Formulas.abreviar(999) == "999", "abreviar")
@@ -121,7 +121,8 @@ func _test_economia() -> void:
 	var gs := _nuevo_estado()
 	gs.registrar_objeto_roto(GameConfig.objeto_por_id("scrap_yard", "scrap_barrel"), "scrap_yard")
 	gs.registrar_objeto_roto(GameConfig.objeto_por_id("scrap_yard", "wooden_crate"), "scrap_yard")
-	_verificar(gs.scrap == 30, "barril + caja = 30 Scrap")
+	_verificar(gs.scrap == 60, "barril + caja = 60 de chatarra")
+	gs.gastar_scrap(30)
 	_verificar(not gs.estado_mejora("damage")["ok"] and gs.precio_mejora("damage") == 38, "DAÑO 1 cuesta 38 y aun no alcanza")
 	gs.agregar_scrap(8)
 	gs.comprar_mejora("damage")
@@ -223,7 +224,7 @@ func _test_resumen_colosos() -> void:
 	_verificar(gs.resumen_coloso(1)["estado"] == "ROMPE MÁS OBJETOS", "resumen indica que faltan objetos")
 	gs.rotos_por_zona["scrap_yard"] = 100
 	var resumen: Dictionary = gs.resumen_coloso(1)
-	_verificar(resumen["rotos"] == 29 and resumen["estado"] == "SE REQUIERE MÁS DAÑO", "barra limita los objetos y avisa que falta daño")
+	_verificar(resumen["rotos"] == 14 and resumen["estado"] == "SE REQUIERE MÁS DAÑO", "barra limita los objetos y avisa que falta daño")
 	gs.mejoras["damage"] = 6
 	_verificar(gs.resumen_coloso(1)["estado"] == "REQUISITOS CUMPLIDOS", "requisitos completos permiten ir a la consola")
 	gs.registrar_victoria_coloso(1, 62.0, false, false)
@@ -372,10 +373,10 @@ func _test_ritmo() -> void:
 	var barril := GameConfig.objeto_por_id("scrap_yard", "scrap_barrel")
 	var buzon := GameConfig.objeto_por_id("downtown", "mailbox")
 	var tuberia := GameConfig.objeto_por_id("industrial", "pipe_stack")
-	_verificar(gs.registrar_objeto_roto(barril, "scrap_yard") == 12, "isla 1 paga x1 (barril 12)")
-	_verificar(gs.registrar_objeto_roto(buzon, "downtown") == 96, "isla 2 paga x2 (buzon 48 -> 96)")
-	_verificar(gs.registrar_objeto_roto(tuberia, "industrial") == 216, "isla 3 paga x3 (tuberia 72 -> 216)")
-	_verificar(gs.scrap == 12 + 96 + 216, "el Scrap suma lo que pago cada objeto")
+	_verificar(gs.registrar_objeto_roto(barril, "scrap_yard") == 24, "isla 1 paga 24 con el bono de ritmo")
+	_verificar(gs.registrar_objeto_roto(buzon, "downtown") == 192, "isla 2 paga 192 con el bono de ritmo")
+	_verificar(gs.registrar_objeto_roto(tuberia, "industrial") == 432, "isla 3 paga 432 con el bono de ritmo")
+	_verificar(gs.scrap == 24 + 192 + 432, "el Scrap suma lo que pago cada objeto")
 	_verificar(GameConfig.scrap_por_vuelta("downtown") == 6396, "las tablas del taller no cambian (6,396 por vuelta en la isla 2)")
 	gs.mejoras["damage"] = 5
 	_verificar(not gs.puede_retar_coloso(1), "con daño 22.5 aun no se puede retar al coloso 1")
@@ -485,16 +486,16 @@ func _test_coloso() -> void:
 	var c := Coloso.crear(3)
 	add_child(c)
 	await get_tree().process_frame
-	_verificar(c.placas.size() == 4 and c.placas[0].vida_max == 1200.0 and c.nucleo.vida_max == 900.0, "coloso 3: placas de 1,200 y nucleo de 900")
+	_verificar(c.placas.size() == 4 and c.placas[0].vida_max == 800.0 and c.nucleo.vida_max == 700.0, "coloso 3: placas de 800 y núcleo de 700")
 	_verificar(c.estado == Coloso.Estado.INACTIVO and not c.esta_encendido(), "empieza dormido")
-	_verificar(c._texto_consola().begins_with("El coloso está tirando motoso"), "consola apagada hasta romper 24 objetos")
+	_verificar(c._texto_consola().begins_with("El coloso está tirando motoso"), "consola apagada hasta romper 18 objetos")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "dormido no se puede retar")
-	gs.rotos_por_zona["industrial"] = 12
+	gs.rotos_por_zona["industrial"] = 9
 	c.refrescar_aspecto()
-	_verificar(c._material_ojos.albedo_color == GameColors.ROJO, "con 12 objetos rotos los ojos se ponen rojos")
-	gs.rotos_por_zona["industrial"] = 24
-	_verificar(c.esta_encendido() and c._texto_consola() == "DAÑO 40 REQUERIDO", "con 24 objetos se enciende, pero pide daño 40")
+	_verificar(c._material_ojos.albedo_color == GameColors.ROJO, "con 9 objetos rotos los ojos se ponen rojos")
+	gs.rotos_por_zona["industrial"] = 18
+	_verificar(c.esta_encendido() and c._texto_consola() == "DAÑO 40 REQUERIDO", "con 18 objetos se enciende, pero pide daño 40")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "con daño menor a 40 la consola no deja retar")
 	gs.mejoras["damage"] = 12
@@ -508,7 +509,7 @@ func _test_coloso() -> void:
 	c.nucleo.recibir_golpe(100.0)
 	_verificar(c.nucleo.vida == c.nucleo.vida_max, "nucleo inmune con placas")
 	c.placas[0].recibir_golpe(40.0)
-	_verificar(c.placas[0].vida == 1160.0, "cada golpe quita el daño completo (sin tope)")
+	_verificar(c.placas[0].vida == 760.0, "cada golpe quita el daño completo (sin tope)")
 	for placa in c.placas:
 		while not placa.roto:
 			placa.recibir_golpe(40.0)
