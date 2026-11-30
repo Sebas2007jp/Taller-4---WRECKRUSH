@@ -6,11 +6,11 @@ var _scroll: ScrollContainer
 
 
 func _init() -> void:
-	super._init("COLOSSI", GameColors.NARANJA, 780.0, Iconos.JEFE)
+	super._init("COLOSOS", GameColors.NARANJA, 780.0, Iconos.JEFE)
 
 
 func construir() -> void:
-	contenido.add_child(UIKit.etiqueta("Check your progress, then challenge each colossus at its console.", 16))
+	contenido.add_child(UIKit.etiqueta("Mira tu progreso, y asi podras desafiar a cada coloso!!!!!!", 16))
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(0, 430)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -46,11 +46,11 @@ func _tarjeta(def: Dictionary) -> Control:
 	tarjeta.add_child(col)
 	col.add_child(UIKit.etiqueta("%d · %s" % [int(def["numero"]), def["nombre"]], 21, GameColors.AMARILLO))
 	col.add_child(UIKit.etiqueta("%s · %s" % [GameConfig.ZONAS[def["zona"]]["nombre"], datos["estado"]], 15, GameColors.CIAN))
-	col.add_child(UIKit.etiqueta("OBJECTS %d/%d · DAMAGE %s/%s" % [datos["rotos"], datos["meta_objetos"], GameConfig.texto_dano(datos["dano"]), GameConfig.texto_dano(datos["dano_requerido"])], 16))
+	col.add_child(UIKit.etiqueta("OBJETOS %d/%d · DAÑO %s/%s" % [datos["rotos"], datos["meta_objetos"], GameConfig.texto_dano(datos["dano"]), GameConfig.texto_dano(datos["dano_requerido"])], 16))
 	var barra := UIKit.barra(GameColors.NARANJA, Vector2(0, 8))
 	barra.value = float(datos["rotos"]) / float(datos["meta_objetos"])
 	col.add_child(barra)
 	var mejor := Formulas.formato_tiempo(datos["mejor_tiempo"]) if float(datos["mejor_tiempo"]) > 0.0 else "--:--"
-	col.add_child(UIKit.etiqueta("BEST TIME %s · MASTERY %d/2" % [mejor, datos["estrellas"]], 17, GameColors.AMARILLO))
-	col.add_child(UIKit.etiqueta("[%s] UNDER %s · [%s] NO DAMAGE TAKEN" % ["OK" if datos["est_tiempo"] else "--", Formulas.formato_tiempo(def["maestria_segundos"]), "OK" if datos["est_sin_dano"] else "--"], 15))
+	col.add_child(UIKit.etiqueta("MEJOR TIEMPO %s · MAESTRÍA %d/2" % [mejor, datos["estrellas"]], 17, GameColors.AMARILLO))
+	col.add_child(UIKit.etiqueta("[%s] EN MENOS DE %s · [%s] SIN RECIBIR DAÑO" % ["OK" if datos["est_tiempo"] else "--", Formulas.formato_tiempo(def["maestria_segundos"]), "OK" if datos["est_sin_dano"] else "--"], 15))
 	return tarjeta

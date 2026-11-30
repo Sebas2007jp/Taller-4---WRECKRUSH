@@ -6,10 +6,10 @@ signal salud_cambio(salud: float, maxima: float)
 signal recibio_dano
 
 const ACELERACION := 80.0
-const FRICCION := 64.0
-const VELOCIDAD := 16.0
-const VELOCIDAD_SALTO := 15.87
-const GRAVEDAD := 35.27
+const FRICCION := 115.0
+const VELOCIDAD := 75.0
+const VELOCIDAD_SALTO := 18
+const GRAVEDAD := 40
 const ALTURA_CAPSULA := 5.0
 const RADIO_CAPSULA := 1.0
 const INTERVALO_PUNTO_SEGURO := 0.5
