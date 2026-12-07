@@ -77,7 +77,12 @@ func romper(objeto: Node3D, tipo: String, pago: int = 0) -> void:
 		var lado := randf_range(0.5, 1.4) * float(perfil["tamano"])
 		pieza.configurar(color, Vector3(lado, lado, lado) * 0.6, Vector3(randf_range(-1, 1), randf_range(0.6, 1.6), randf_range(-1, 1)).normalized() * float(perfil["velocidad"]) * randf_range(0.5, 1.0))
 		_mundo().add_child(pieza)
-		pieza.global_position = base + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
+		var caja: Variant = objeto.get("caja")
+		if caja is Vector3:
+			pieza.global_position = objeto.to_global(Vector3(randf_range(-0.4, 0.4) * caja.x, randf_range(0.2, 0.8) * caja.y, randf_range(-0.4, 0.4) * caja.z))
+		else:
+			pieza.global_position = base + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
+		pieza.add_to_group("fragmentos")
 	if pago > 0:
 		numero_flotante(base + Vector3(0, 3, 0), "+%s" % Formulas.abreviar(pago), GameColors.AMARILLO, 1.4 + float(perfil["tamano"]) * 0.2)
 	if float(perfil["sacudida"]) > 0.0:

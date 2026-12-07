@@ -71,7 +71,7 @@ func _tarjeta(id: String, def: Dictionary) -> Control:
 	info.add_child(UIKit.etiqueta("%s  >  %s" % [_valor_texto(id, nivel), siguiente], 16, Color("#B8BDC8")))
 	if nivel < int(def["max"]) and not estado["ok"]:
 		var falta := GameState.precio_mejora(id) - GameState.scrap
-		info.add_child(UIKit.etiqueta("FALTAN %d DE SCRAP" % falta, 14, Color("#FF9A9A")))
+		info.add_child(UIKit.etiqueta("FALTAN %d DE CHATARRA" % falta, 14, Color("#FF9A9A")))
 	fila.add_child(info)
 	var acciones := VBoxContainer.new()
 	fila.add_child(acciones)
@@ -90,7 +90,7 @@ func _tarjeta(id: String, def: Dictionary) -> Control:
 		var plan := GameState.plan_compra_mejoras(id)
 		var maximo := UIKit.boton("GASTARME TODA LA LUKA (+%d)" % int(plan["niveles"]), GameColors.CIAN.darkened(0.45), Vector2(190, 40), 15)
 		maximo.disabled = int(plan["niveles"]) == 0
-		maximo.tooltip_text = "%d NIVELES · %d SCRAP" % [int(plan["niveles"]), int(plan["costo"])]
+		maximo.tooltip_text = "%d NIVELES · %d CHATARRA" % [int(plan["niveles"]), int(plan["costo"])]
 		maximo.pressed.connect(func() -> void: _comprar_max(id))
 		acciones.add_child(maximo)
 	return tarjeta

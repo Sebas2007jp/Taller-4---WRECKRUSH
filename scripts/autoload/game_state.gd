@@ -209,7 +209,7 @@ func estado_mejora(id: String) -> Dictionary:
 		return {"ok": false, "razon": "AL MÁXIMO"}
 	var precio := precio_mejora(id)
 	if scrap < precio:
-		return {"ok": false, "razon": "NO TIENES SUFICIENTE SCRAP", "precio": precio}
+		return {"ok": false, "razon": "NO TIENES SUFICIENTE CHATARRA", "precio": precio}
 	return {"ok": true, "razon": "", "precio": precio}
 
 
@@ -263,7 +263,7 @@ func desbloquear_zona(id: String) -> bool:
 	if zona_abierta(id):
 		return true
 	if not gastar_scrap(int(GameConfig.ZONAS[id]["costo"])):
-		toast.emit("NO TIENES SUFICIENTE SCRAP", "bad")
+		toast.emit("NO TIENES SUFICIENTE CHATARRA", "bad")
 		return false
 	zonas.append(id)
 	zona_desbloqueada.emit(id)

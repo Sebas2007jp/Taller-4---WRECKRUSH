@@ -1,6 +1,8 @@
 class_name Hud
 extends CanvasLayer
 
+signal viaje_pedido(destino: String)
+
 var jugador: Player
 var paneles: Dictionary = {}
 
@@ -31,6 +33,8 @@ var _victoria: Control
 var _victoria_insignia: TextureRect
 var _victoria_titulo: Label
 var _victoria_texto: Label
+var _siguiente_isla: Button
+var _destino_victoria: String = ""
 var _fps: Label
 var _filas: VBoxContainer
 var _fila_texto: Array[Label] = []
@@ -367,6 +371,13 @@ func _construir_superposiciones() -> void:
 	col.add_child(_victoria_titulo)
 	_victoria_texto = UIKit.etiqueta("", 22, GameColors.BLANCO, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(_victoria_texto)
+	_siguiente_isla = UIKit.boton("SIGUIENTE ISLA", GameColors.CIAN.darkened(0.3), Vector2(240, 48), 20)
+	_siguiente_isla.visible = false
+	_siguiente_isla.pressed.connect(func() -> void:
+		_victoria.visible = false
+		GameState.cerrar_panel()
+		viaje_pedido.emit(_destino_victoria))
+	col.add_child(_siguiente_isla)
 	var seguir := UIKit.boton("CONTINUAR", GameColors.NARANJA, Vector2(240, 52), 22)
 	seguir.pressed.connect(func() -> void:
 		_victoria.visible = false
@@ -477,7 +488,7 @@ func _refrescar_todo() -> void:
 
 
 func _refrescar_recursos() -> void:
-	_scrap.text = "SCRAP %s" % Formulas.abreviar(GameState.scrap)
+	_scrap.text = "CHATARRA %s" % Formulas.abreviar(GameState.scrap)
 	_dano.text = "DAÑO %s" % GameConfig.texto_dano(GameState.dano_base_golpe())
 	_ritmo.text = "GOLPE CADA %.2fs" % GameState.cooldown_ataque()
 
@@ -539,11 +550,14 @@ func _mostrar_coloso_vencido(r: Dictionary) -> void:
 	if r["nuevo_record"]:
 		lineas += "\n¡NUEVO RÉCORD!"
 	if int(r["scrap"]) > 0:
-		lineas = "+%s SCRAP\n" % Formulas.abreviar(r["scrap"]) + lineas
+		lineas = "+%s CHATARRA\n" % Formulas.abreviar(r["scrap"]) + lineas
 	lineas += "\nSus ojos se vuelven verdes."
 	if int(r["numero"]) < GameConfig.COLOSOS.size():
-		lineas += "\nSiguiente paso: pulsa B para viajar a la próxima isla."
+		lineas += "\nSIGUIENTE ISLA: revisa el costo o viaja si ya está abierta."
 	_mostrar_tarjeta(lineas)
+	if int(r["numero"]) < GameConfig.COLOSOS.size():
+		_destino_victoria = String(GameConfig.COLOSOS[int(r["numero"])]["zona"])
+		_siguiente_isla.visible = true
 
 
 func _mostrar_maestria(r: Dictionary) -> void:
@@ -565,6 +579,7 @@ func _mostrar_final(r: Dictionary) -> void:
 
 
 func _mostrar_tarjeta(texto: String) -> void:
+	_siguiente_isla.visible = false
 	_victoria_texto.text = texto
 	if not _victoria.visible:
 		GameState.abrir_panel()

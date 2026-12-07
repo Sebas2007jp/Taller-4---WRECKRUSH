@@ -146,6 +146,9 @@ func _actualizar_barra() -> void:
 
 func _romper() -> void:
 	activo = false
+	if _tween_golpe != null and _tween_golpe.is_valid():
+		_tween_golpe.kill()
+	_fijar_destello(false)
 	_colision.set_deferred("disabled", true)
 	if _barra != null:
 		_barra.visible = false
@@ -155,7 +158,7 @@ func _romper() -> void:
 		_tween_contorno.kill()
 	_tween_contorno = create_tween()
 	_tween_contorno.set_parallel(true)
-	_tween_contorno.tween_property(_raiz_visual, "scale", Vector3.ONE * 0.02, TIEMPO_APAGADO_CONTORNO).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_tween_contorno.tween_property(_raiz_visual, "scale", Vector3(1.18, 0.15, 1.18), TIEMPO_APAGADO_CONTORNO).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween_contorno.tween_method(_fijar_opacidad_contorno, 1.0, 0.0, TIEMPO_APAGADO_CONTORNO)
 	_tween_contorno.chain().tween_callback(func() -> void: _raiz_visual.visible = false)
 	roto.emit(self)

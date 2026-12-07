@@ -38,6 +38,7 @@ var _robot: Node3D
 var _tween_ataque: Tween
 var _emitio_activo: bool = false
 var _faro: MeshInstance3D
+var _tiempo_visual: float = 0.0
 
 
 static func crear(numero_: int) -> Coloso:
@@ -167,10 +168,12 @@ func _refrescar_pecho() -> void:
 
 func refrescar_aspecto() -> void:
 	var color := Color.BLACK
-	if GameState.coloso_vencido_p(numero):
+	if GameState.coloso_vencido_p(numero) and not en_pelea():
 		color = COLOR_OJO_VERDE
-	elif GameState.rotos_en(datos["zona"]) >= int(datos["ojos_rojos"]):
+	elif en_pelea() or esta_encendido() or GameState.rotos_en(datos["zona"]) >= int(datos["ojos_rojos"]):
 		color = GameColors.ROJO
+	if estado == Estado.EXPUESTO:
+		color = GameColors.AMARILLO
 	_material_ojos.emission = color
 	if color == Color.BLACK:
 		_material_ojos.albedo_color = Color("#2A2D33")
@@ -264,6 +267,7 @@ func placas_restantes() -> int:
 
 func actualizar(delta: float) -> void:
 	_girar_cabeza(delta)
+	_animar_reposo(delta)
 	match estado:
 		Estado.INTRO:
 			_temporizador -= delta
@@ -305,6 +309,16 @@ func _girar_cabeza(delta: float) -> void:
 		var d := jugador.global_position - _cabeza.global_position
 		meta = atan2(-d.x, -d.z) - rotation.y
 	_cabeza.rotation.y = lerp_angle(_cabeza.rotation.y, meta, clampf(2.5 * delta, 0.0, 1.0))
+
+
+func _animar_reposo(delta: float) -> void:
+	_tiempo_visual += delta
+	var despierto := esta_encendido() or en_pelea()
+	var derrotado := estado == Estado.DERROTADO or estado == Estado.ENFRIAMIENTO or (GameState.coloso_vencido_p(numero) and not en_pelea())
+	var movimiento := sin(_tiempo_visual * (3.0 if en_pelea() else 1.5))
+	_cabeza.position.y = ALTURA_PEDESTAL + 1.5 + movimiento * (0.25 if despierto and not derrotado else 0.0)
+	_cabeza.rotation.z = movimiento * (0.02 if despierto and not derrotado else 0.0)
+	_material_ojos.emission_energy_multiplier = 3.0 + movimiento * (0.8 if despierto and not derrotado else 0.0)
 
 
 func _poner_armadura() -> void:
@@ -449,7 +463,7 @@ func _cambiar_estado(nuevo: int) -> void:
 	estado = nuevo
 	if consola != null:
 		consola.habilitado = nuevo == Estado.INACTIVO
-	_refrescar_pecho()
+	refrescar_aspecto()
 	estado_cambio.emit(nuevo)
 
 

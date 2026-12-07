@@ -38,6 +38,11 @@ func _ready() -> void:
 	hud.jugador = jugador
 	add_child(hud)
 	hud.paneles["colossi"].viaje_pedido.connect(viajar_a)
+	hud.viaje_pedido.connect(viajar_a)
+	for id in GameConfig.ORDEN_ZONAS:
+		var panel_id := "unlock_" + String(id)
+		if hud.paneles.has(panel_id):
+			hud.paneles[panel_id].viaje_pedido.connect(viajar_a)
 	ciudad.panel_pedido.connect(hud.abrir_panel)
 	ciudad.viaje_pedido.connect(viajar_a)
 	jugador.murio.connect(_al_morir)

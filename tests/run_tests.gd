@@ -42,6 +42,8 @@ func _ready() -> void:
 	_test_ambiente()
 	_test_assets()
 	await _test_coloso()
+	await _test_destruccion()
+	await _test_viaje_isla()
 	print("\n%d pruebas, %d fallos" % [_total, _fallos])
 	get_tree().quit(1 if _fallos > 0 else 0)
 
@@ -80,7 +82,7 @@ func _test_formulas() -> void:
 	var g := Formulas.gravedad_salto(altura, GameConfig.SALTO_TIEMPO_AIRE)
 	_verificar(_cerca(2.0 * v / g, GameConfig.SALTO_TIEMPO_AIRE) and _cerca(v * v / (2.0 * g), altura), "salto: altura y duración coinciden con la configuración")
 	_verificar(_cerca(Player.VELOCIDAD_SALTO, v, 0.05) and _cerca(Player.GRAVEDAD, g, 0.05), "el jugador usa esos valores de salto")
-	_verificar(_cerca(Formulas.studs_a_metros(Player.VELOCIDAD), 6.16, 0.05), "caminar = 6.16 m/s")
+	_verificar(_cerca(Formulas.studs_a_metros(Player.VELOCIDAD), 8.4, 0.05), "caminar = 8.4 m/s")
 	_verificar(_cerca(Formulas.studs_a_metros(GameState_alcance()), 3.0, 0.1), "alcance del golpe = 3 m")
 	_verificar(_cerca(Formulas.studs_a_metros(195.0), 55.0, 0.5), "spawn a Scrap Yard = 55 m")
 	_verificar(Formulas.abreviar(1500) == "1.5K" and Formulas.abreviar(6000) == "6K" and Formulas.abreviar(999) == "999", "abreviar")
@@ -224,7 +226,7 @@ func _test_resumen_colosos() -> void:
 	_verificar(gs.resumen_coloso(1)["estado"] == "ROMPE MÁS OBJETOS", "resumen indica que faltan objetos")
 	gs.rotos_por_zona["scrap_yard"] = 100
 	var resumen: Dictionary = gs.resumen_coloso(1)
-	_verificar(resumen["rotos"] == 14 and resumen["estado"] == "SE REQUIERE MÁS DAÑO", "barra limita los objetos y avisa que falta daño")
+	_verificar(resumen["rotos"] == 2 and resumen["estado"] == "SE REQUIERE MÁS DAÑO", "barra limita los objetos a la meta actual de 2 y avisa que falta daño")
 	gs.mejoras["damage"] = 6
 	_verificar(gs.resumen_coloso(1)["estado"] == "REQUISITOS CUMPLIDOS", "requisitos completos permiten ir a la consola")
 	gs.registrar_victoria_coloso(1, 62.0, false, false)
@@ -491,6 +493,11 @@ func _test_coloso() -> void:
 	_verificar(c._texto_consola().begins_with("El coloso está tirando motoso"), "consola apagada hasta romper 18 objetos")
 	c._intentar_retar()
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "dormido no se puede retar")
+	gs.rotos_por_zona["industrial"] = 6
+	c.refrescar_aspecto()
+	_verificar(c.esta_encendido() and c._material_ojos.albedo_color == GameColors.ROJO, "ojos rojos al despertar aunque el umbral de ojos sea mayor")
+	c.actualizar(0.2)
+	_verificar(c._cabeza.position.y > Coloso.ALTURA_PEDESTAL + 1.5, "el coloso despierto tiene movimiento de reposo")
 	gs.rotos_por_zona["industrial"] = 9
 	c.refrescar_aspecto()
 	_verificar(c._material_ojos.albedo_color == GameColors.ROJO, "con 9 objetos rotos los ojos se ponen rojos")
@@ -514,6 +521,7 @@ func _test_coloso() -> void:
 		while not placa.roto:
 			placa.recibir_golpe(40.0)
 	_verificar(c.estado == Coloso.Estado.EXPUESTO, "4 placas rotas: nucleo expuesto")
+	_verificar(c._material_ojos.albedo_color == GameColors.AMARILLO, "ojos amarillos indican núcleo expuesto")
 	c.actualizar(16.1)
 	_verificar(c.estado == Coloso.Estado.ARMADURA and c.placas_restantes() == 4, "a los 16 s vuelven las placas")
 	for placa in c.placas:
@@ -535,3 +543,44 @@ func _test_coloso() -> void:
 	_verificar(c.estado == Coloso.Estado.INACTIVO, "60 s sin actividad reinicia la pelea")
 	_verificar(aviso_pendiente != null and aviso_pendiente.is_queued_for_deletion(), "reiniciar el jefe elimina los ataques pendientes")
 	c.queue_free()
+
+
+func _test_destruccion() -> void:
+	var gs: Node = get_node("/root/GameState")
+	gs.reiniciar()
+	var def := GameConfig.objeto_por_id("scrap_yard", "scrap_barrel").duplicate(true)
+	def["respawn"] = 0.7
+	var objeto := Destructible.crear(def, "scrap_yard")
+	add_child(objeto)
+	objeto.recibir_golpe(100.0)
+	var pago: int = gs.scrap
+	objeto.recibir_golpe(100.0)
+	_verificar(not objeto.activo and gs.objetos_rotos == 1 and gs.scrap == pago, "romper paga una vez aunque se vuelva a golpear")
+	_verificar(get_tree().get_nodes_in_group("fragmentos").size() > 0, "al romper aparecen bloques separados")
+	await get_tree().create_timer(1.5).timeout
+	_verificar(objeto.activo and objeto.vida == objeto.vida_max and objeto._raiz_visual.visible, "el objeto reaparece con vida y modelo restaurados")
+	_verificar(get_tree().get_nodes_in_group("fragmentos").is_empty(), "los bloques temporales se eliminan")
+	objeto.queue_free()
+
+
+func _test_viaje_isla() -> void:
+	var gs: Node = get_node("/root/GameState")
+	gs.reiniciar()
+	gs.saltar_tutorial()
+	var escena = load("res://scenes/main.tscn").instantiate()
+	add_child(escena)
+	await get_tree().process_frame
+	var inicio: Vector3 = escena.jugador.global_position
+	escena.viajar_a("downtown")
+	var panel: UnlockPanel = escena.hud.paneles["unlock_downtown"]
+	_verificar(panel.abierto and not gs.zona_abierta("downtown"), "viajar a isla bloqueada muestra la compra")
+	panel._confirmar.pressed.emit()
+	_verificar(not gs.zona_abierta("downtown") and escena.jugador.global_position == inicio, "sin chatarra no se desbloquea ni viaja")
+	gs.agregar_scrap(1500)
+	panel._confirmar.pressed.emit()
+	_verificar(gs.zona_abierta("downtown") and gs.scrap == 0 and not panel.abierto, "la compra cobra una vez y cierra el panel")
+	_verificar(escena.jugador.global_position == CityWorld.PUNTOS_ENTRADA["downtown"], "comprar la isla lleva al jugador a la entrada")
+	escena.viajar_a("downtown")
+	_verificar(gs.scrap == 0 and not panel.abierto, "volver a una isla abierta no vuelve a cobrar")
+	escena.queue_free()
+	await get_tree().process_frame

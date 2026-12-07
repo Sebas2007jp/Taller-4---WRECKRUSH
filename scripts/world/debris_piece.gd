@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 		global_position.y = 0.2
 		velocidad.x *= 0.6
 		velocidad.z *= 0.6
-		velocidad.y = 0.0
+		velocidad.y = -velocidad.y * 0.3 if velocidad.y < -6.0 else 0.0
 	rotation += _giro * delta
 	var restante := 1.0 - _edad / vida
 	scale = Vector3.ONE * clampf(restante * 2.0, 0.0, 1.0)

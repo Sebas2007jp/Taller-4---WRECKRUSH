@@ -299,7 +299,7 @@ func _zona_con_muros(id: String, nombre: String, modelo_muro: String) -> Node3D:
 	inter.texto_dinamico = func() -> String:
 		if GameState.zona_abierta(id):
 			return "%s ABIERTA" % GameConfig.ZONAS[id]["nombre"]
-		return "Desbloquear ISLA %d · %s Scrap" % [int(GameConfig.ZONAS[id]["isla"]), Formulas.abreviar(GameConfig.ZONAS[id]["costo"])]
+		return "Desbloquear ISLA %d · %s de chatarra" % [int(GameConfig.ZONAS[id]["isla"]), Formulas.abreviar(GameConfig.ZONAS[id]["costo"])]
 	inter.activado.connect(func() -> void:
 		if not GameState.zona_abierta(id):
 			panel_pedido.emit("unlock_" + id))
