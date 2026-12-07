@@ -18,6 +18,7 @@ static func registrar() -> void:
 	_teclas("open_upgrades", [KEY_U])
 	_teclas("open_settings", [KEY_TAB])
 	_teclas("open_colossi", [KEY_B])
+	_teclas("toggle_objectives", [KEY_O])
 	_mouse("camera_orbit", MOUSE_BUTTON_RIGHT)
 
 
